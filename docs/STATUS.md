@@ -1,6 +1,6 @@
 # Status proyek
 
-Terakhir diperbarui: 2026-12-10, commit T10.
+Terakhir diperbarui: 2026-12-10, commit T11.
 
 Cara membaca: tabel di bawah adalah ringkasan per tugas. Bagian "Sudah", "Belum", dan "Kurang" merinci isinya. Setiap tugas memperbarui berkas ini di commit-nya sendiri.
 
@@ -18,7 +18,7 @@ Cara membaca: tabel di bawah adalah ringkasan per tugas. Bagian "Sudah", "Belum"
 | T08 | Renderer 3D panggung dan jalur nada | Sebagian |
 | T09 | Karakter, gitar, stat, dan skill | Sebagian |
 | T10 | Input keyboard, sentuh, gamepad | Sebagian |
-| T11 | Penyimpanan, simpan dan muat, rekor | Belum |
+| T11 | Penyimpanan, simpan dan muat, rekor | Sebagian |
 | T12 | Integrasi Spotify | Belum |
 | T13 | Aplikasi Android, iOS, dan PWA | Belum |
 | T14 | Antarmuka, HUD, dan pengendali permainan | Belum |
@@ -272,6 +272,35 @@ Empat usulan kontrak dari tinjauan T02 sudah diterapkan di Lampiran A dan `src/c
   - Seluruh tes proyek: 525 tes di 49 berkas lulus (durasi 3,01 detik)
   - Cakupan src/input (vitest --coverage, v8): baris 98,3 persen, statement 95,02 persen, cabang 89,09 persen, fungsi 97,56 persen. Per berkas (baris): gamepad.ts 95,23, index.ts 100, keyboard.ts 95,83, mapping.ts 100, touch.ts 100. Angka ini diukur sebelum perbaikan pointerdown ganda di touch.ts, yang hanya menambah satu baris
   - vite build: PWA precache 11 entri, 104,97 KiB
+
+### T11: Penyimpanan, simpan dan muat, rekor
+
+- Sudah:
+  - Ada tes fake-indexeddb untuk setiap metode StorageService: init, addLocalSong, listLocalSongs, getLocalSongAudio, deleteLocalSong, getAnalysis/putAnalysis, getBest/putScore/listScores, saveGame/loadGame/listSaves/deleteSave, getSpotifyPrep/putSpotifyPrep, loadSettings/saveSettings, loadProfile/saveProfile, exportAll, importAll, clearAll. Buktinya 53 tes di src/storage lulus.
+  - Rekor hanya mengganti skor yang lebih rendah. Tes 'skor lebih rendah atau sama tidak mengganti rekor' (isBest false, rekor lama tetap) dan 'skor lebih tinggi mengganti rekor' (isBest true) lulus. Kunci rekor terpisah per tingkat kesulitan dan jumlah lajur.
+  - Impor menolak berkas rusak tanpa merusak data lama. Ada 10 kasus it.each: bukan JSON, bukan objek, format lain, versi 2, pengaturan hilang, satu rekor cacat, slot tidak dikenal, snapshot cacat, profil cacat, prep cacat. Semuanya memberi AppError paket-rusak, dan hasil exportAll sesudahnya sama dengan sebelumnya, termasuk pengaturan.
+  - Kuota penuh di tengah impor membatalkan seluruh transaksi: profil dan rekor lama utuh (tes lulus).
+  - Skema: tes memastikan versi 1, tujuh store, keyPath scores 'id', indeks songId, dan data tetap ada saat basis data dibuka ulang.
+  - addLocalSong memakai sha1Hex isi berkas sebagai id dan menyimpan blob terpisah. Daftar lagu tidak memuat blob. Berkas yang sama memberi id sama dan addedAt lama dipertahankan. Bila penyimpanan audio gagal, rekaman lagu juga tidak tersimpan.
+  - loadSettings sinkron dan aman saat localStorage undefined, saat aksesnya melempar SecurityError, dan saat JSON rusak. Kuota localStorage penuh memberi AppError penyimpanan-penuh.
+  - exportAll hanya berisi format, version, exportedAt, settings, profile, scores, saves, dan spotifyPrep (tanpa audio dan tanpa analisis). Kunci internal id rekor juga tidak ikut.
+  - clearAll mengosongkan ketujuh store dan menghapus kunci localStorage berawalan fb. (pengaturan, token, dan PKCE Spotify). Kunci aplikasi lain dibiarkan.
+- Belum:
+  - navigator.storage.persist() tidak dipanggil. Permintaan penyimpanan persisten belum diputuskan karena di Firefox bisa memunculkan dialog izin.
+- Kurang (catatan dan utang):
+  - Dokumen saling bertentangan. docs/03-LAYAR-DAN-ALUR.md (tombol Ekspor cadangan) menyebut cadangan berisi 'analisis', sedangkan tugas T11 menetapkan tanpa analisis. Implementasi mengikuti tugas (analyses tidak diekspor, tetapi SpotifyPrep.analysis tetap ikut karena bagian dari rekaman prep). Teks keterangan di 03 perlu diselaraskan oleh pemilik docs.
+  - Arti 'mengganti' pada importAll ditafsirkan sebagai: store profile, scores, saves, dan spotifyPrep dikosongkan lalu diisi isi cadangan dalam satu transaksi, kemudian pengaturan ditimpa setelah transaksi berhasil. Lagu lokal, audio, dan analisis tidak disentuh. Bila maksudnya penggabungan, docs perlu menegaskan.
+  - Konvensi songId lagu lokal diasumsikan 'lokal:<sha1>' (sesuai ChartMeta.songId). deleteLocalSong menghapus analisis di kunci 'lokal:<sha1>' dan '<sha1>'. Rekor lagu yang dihapus sengaja dipertahankan. Kontrak belum menyebut ini secara eksplisit.
+  - Teks galat pemain (penyimpanan-penuh, tidak-dikenal, paket-rusak) sementara ada di src/storage/errors.ts karena src/ui/teks.ts belum ada. T14 sebaiknya memindahkannya.
+  - Store saves dan profile memakai kunci di luar nilai (out-of-line) agar isinya persis SavedGame dan Profile seperti tabel bagian 7. Validasi snapshot saat impor hanya memeriksa bentuk (version 1, t, state objek, noteStatuses valid, assisted). Validasi isi state yang rinci diserahkan ke sesi saat dilanjutkan.
+  - clearAll menghapus semua kunci localStorage berawalan 'fb.', termasuk token Spotify milik T12, sesuai teks dialog Hapus semua data di 03. T12 perlu tahu bahwa status di memorinya perlu disegarkan setelah clearAll.
+- Bukti: npx tsc --noEmit -p tsconfig.json: lulus tanpa keluaran. npx vitest run: Test Files 47 passed (47), Tests 511 passed (511), tanpa galat promise tak tertangani. Tes T11 sendiri ada 53 (2 berkas: index.test.ts dan errors.test.ts). npx prettier --check src/storage/: "All matched files use Prettier code style!". grep -rlP '\x{2014}' src/storage/: tidak ada temuan (exit 1). Ampersand di prosa juga tidak ada. npx vite build: "built in 403ms", PWA generateSW 11 entri precache. Uji mutasi: setelah tx.abort() dimatikan, 2 tes atomisitas gagal, jadi pembatalan transaksi benar-benar teruji.
+- Ukuran terukur:
+  - Seluruh tes: 47 berkas, 511 tes lulus, durasi sekitar 3,0 detik
+  - Tes src/storage: 2 berkas, 53 tes lulus, durasi 189 ms
+  - vite build selesai dalam 403 ms, precache PWA 11 entri (104.97 KiB)
+  - Ukuran kode T11: 1511 baris di 7 berkas (775 baris kode, 736 baris tes)
+  - Uji mutasi tx.abort(): 2 dari 53 tes gagal saat pembatalan dimatikan
 
 ## Keputusan dan tindakan yang menunggu pemilik proyek
 
