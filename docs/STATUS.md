@@ -1,6 +1,6 @@
 # Status proyek
 
-Terakhir diperbarui: 2026-12-10, commit T06.
+Terakhir diperbarui: 2026-12-10, commit T12.
 
 Cara membaca: tabel di bawah adalah ringkasan per tugas. Bagian "Sudah", "Belum", dan "Kurang" merinci isinya. Setiap tugas memperbarui berkas ini di commit-nya sendiri.
 
@@ -19,7 +19,7 @@ Cara membaca: tabel di bawah adalah ringkasan per tugas. Bagian "Sudah", "Belum"
 | T09 | Karakter, gitar, stat, dan skill | Sebagian |
 | T10 | Input keyboard, sentuh, gamepad | Sebagian |
 | T11 | Penyimpanan, simpan dan muat, rekor | Sebagian |
-| T12 | Integrasi Spotify | Belum |
+| T12 | Integrasi Spotify | Sebagian |
 | T13 | Aplikasi Android, iOS, dan PWA | Belum |
 | T14 | Antarmuka, HUD, dan pengendali permainan | Belum |
 | T15 | Tutorial animasi | Belum |
@@ -338,6 +338,45 @@ Empat usulan kontrak dari tinjauan T02 sudah diterapkan di Lampiran A dan `src/c
   - Durasi buffer: langkah-pertama 62,50 s, orbit-neon 112,33 s, planet-xylo 113,27 s, badai-listrik 115,00 s, hujan-meteor 111,30 s.
   - Render potongan Reff 6 detik di Node: 328 sampai 669 ms per lagu.
   - Rangkaian tes penuh: 61 berkas, 732 tes, 6,62 s.
+
+### T12: Integrasi Spotify
+
+- Sudah:
+  - createSpotifyService(deps: SpotifyDeps): SpotifyService ada di src/integrations/spotify/index.ts. Tes 'diekspor dengan tanda tangan kontrak' lulus dan tsc strict lulus.
+  - Vektor uji PKCE RFC 7636: base64url 32 oktet Lampiran B menghasilkan dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk, dan challenge S256-nya E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM (pkce.test.ts). Verifier 64 karakter dari 48 oktet crypto.getRandomValues, state 128 bit.
+  - Redirect dan state salah: state salah, state kosong, catatan PKCE tidak ada, catatan basi (lebih dari 15 menit), dan error=access_denied semuanya ditolak dengan spotify-login tanpa menukar kode. Verifier ikut terhapus (auth.test.ts, index.test.ts). URL dari host lain, path lain, atau platform yang salah tidak ditangani (parseCallback dan handleRedirect mengembalikan false).
+  - connect() mengalihkan halaman di web, dan di native membuka browser sistem lewat platform.openExternal dengan redirect fantasticbeat://spotify-callback (tes index). handleRedirect di web membersihkan code dan state dari URL lewat history.replaceState sebelum kode ditukar.
+  - Refresh token: menyegarkan 60 detik sebelum kedaluwarsa; menyimpan refresh token baru atau memakai yang lama bila respons tidak membawanya; beberapa pemanggil bersamaan hanya memicu satu refresh; memakai navigator.locks bila ada; invalid_grant menghapus token; invalid_client menjadi spotify-belum-diatur tanpa menghapus token; galat jaringan, 5xx, dan 429 tidak menghapus token. Semuanya diuji di auth.test.ts.
+  - Retry 429 dengan Retry-After: menunggu nilai header (1 detik bila tidak ada), paling banyak 3 ulangan (total 4 permintaan), lalu spotify-batas-permintaan dengan {detik} terisi. QUOTA_EXCEEDED tidak diulang dan endpoint itu dihentikan selama sesi (api.test.ts).
+  - Penanganan 401 (refresh sekali lalu ulang sekali, 401 kedua menjadi spotify-login), 403 (pemutar menjadi spotify-premium, 'may not be registered' menjadi spotify-belum-terdaftar), 404 (pemutar menjadi spotify-tanpa-perangkat, lagu menjadi spotify-lagu-tidak-tersedia), dan 5xx, fetch gagal, atau batas waktu 10 detik menjadi spotify-jaringan. Pesan diambil dari tabel 03-LAYAR-DAN-ALUR bagian Pesan galat.
+  - Pemetaan respons ke tipe kontrak: SpotifyTrack (episode, lagu lokal, dan objek rusak dibuang; restrictions membuat isPlayable false), SpotifyPlaylist (jumlah lagu dari tracks atau items), SpotifyDevice, SpotifyUser, dan Page. Field item (Februari 2026) dan track (lama) sama-sama diterima (mappers.test.ts, library.test.ts).
+  - Pustaka: lagu disukai dan playlist dengan cache sesi, isi playlist lewat /playlists/{id}/items dengan id ter-encode, pencarian dengan limit maksimal 10 dan query kosong tanpa permintaan, limit pustaka 1 sampai 50, perangkat tanpa cache.
+  - Estimator jam dengan latensi acak: dengan 5 benih RNG, latensi naik dan turun acak 20 sampai 260 ms serta macet 700 ms sesekali, galat jangkar di bawah 80 ms dan sampel lambat terbuang. Tes juga mencakup pembuangan RTT di atas 600 ms, lompatan di atas 500 ms, median 7 sampel, dan jadwal polling 250 ms lalu 2000 ms (12 polling dalam 3 detik pertama, lalu tiap 2 detik).
+  - Pemutar Connect dan SDK memenuhi SongPlayer dengan syncQuality 'perkiraan': play dari posisi (waktu negatif dijadikan 0), pause membekukan jam, stop tidak gagal walau perangkat hilang, nudge, onEnded, dan dispose membersihkan timer. initialization_error SDK beralih ke Connect tanpa galat; account_error menjadi spotify-premium; authentication_error menjadi spotify-login; SDK dimuat dari https://sdk.scdn.co/spotify-player.js hanya saat dibutuhkan, sekali saja, dan bisa dicoba ulang bila gagal.
+  - canUseBrowserPlayer: true hanya untuk web desktop yang punya navigator.requestMediaKeySystemAccess. Hasilnya false di native iOS dan Android, platform mobile, agen pengguna iPhone dan Android, serta iPad yang mengaku Mac.
+  - openSpotifyApp: di native membuka spotify: (atau spotify:track:<id> untuk lagu terakhir) dan beralih ke tautan web bila gagal; di web membuka https://open.spotify.com/... dengan utm_campaign=id.my.ngiliyun.fantasticbeat.
+  - Sinkron adaptif murni (adaptiveSync.ts, juga diekspor dari index): jendela 16 nilai, minimal 12, ambang 20 ms, koreksi setengah rata-rata dengan batas 40 ms, Meleset dan NaN diabaikan.
+  - Tidak ada panggilan jaringan nyata di tes: semua lewat fetch palsu (testing.ts), timer palsu, SDK palsu, dan jendela palsu untuk pemuat skrip.
+  - Ringkasan review keamanan alur token (skill security-audit, mode panduan; tidak ada temuan terkonfirmasi): (1) state dicocokkan secara ketat dan catatan PKCE sekali pakai, jadi login CSRF dan pemutaran ulang callback tertolak; (2) verifier 384 bit dan state 128 bit dari CSPRNG; (3) target redirect dicocokkan per origin dan path (kecuali port loopback sesuai aturan Spotify), dan deep link hanya sah di native; (4) kode dihapus dari bilah alamat sebelum ditukar; kalau sempat bocor, kode tetap terikat ke verifier PKCE; (5) token Bearer hanya dikirim ke basis API tetap, dan segmen path dari pengguna di-encode; (6) logout yang terjadi selama refresh tidak menyimpan ulang token; (7) rotasi refresh token antartab ditangani dengan navigator.locks dan pembacaan ulang di dalam kunci; (8) token dan body galat tidak masuk pesan galat maupun log, dan tidak ada console atau innerHTML; (9) respons token dan API divalidasi tipenya sebelum dipakai; (10) skrip SDK hanya dari URL tetap yang diizinkan CSP build. Risiko yang diterima: token di localStorage bisa dibaca XSS (sudah dimitigasi CSP sesuai 04 bagian 10).
+- Belum:
+  - Logo Spotify putih di public/brand/spotify/ (disebut di TUGAS.md T12) belum ditambahkan. Berkas itu harus diunduh dari halaman pedoman merek Spotify dan tidak boleh digambar ulang, sedangkan tugas ini dibatasi pada src/integrations/spotify/* tanpa akses unduh berkas biner.
+  - Uji nyata dengan akun Spotify belum dilakukan: jumlah permintaan nyata dan 429 selama polling Connect, galat rata-rata dan sebaran jam Connect di iPhone 12 dan emulator Android, serta respons akun Premium Student (05 bagian 2.5, 2.15, 2.16). Semuanya butuh perangkat dan Client ID asli.
+- Kurang (catatan dan utang):
+  - Kontrak src/core/types.ts mewajibkan SpotifyUser.product: string, sedangkan Lampiran A dan 05 bagian 2.5 menyebutnya opsional karena aplikasi Personal tidak menerimanya. Mapper mengisi product dengan string kosong bila tidak ada. Kontrak tidak diubah; perlu diselaraskan di integrasi.
+  - 03-LAYAR-DAN-ALUR bagian Pesan galat masih menulis bahwa kontrak belum punya kode untuk akun belum terdaftar, padahal kontrak sudah punya 'spotify-belum-terdaftar'. T12 memakai kode baru itu dengan teks varian dari tabel. Kalimat docs perlu diperbarui saat integrasi.
+  - SongPlayer tidak punya saluran galat atau autoplay. Pemutar Spotify mengembalikan objek bertipe SpotifySongPlayer (diekspor dari index) yang menambah onError, onAutoplayBlocked, activate, dan pollStats. T14 perlu mempersempit tipe hasil createPlayer untuk memakainya, misalnya lewat cek kind 'spotify-sdk' atau 'spotify-connect'.
+  - Layanan tidak berlangganan platform.onDeepLink sendiri, supaya URL tidak ditangani dua kali. T14 (atau T13) harus meneruskan URL deep link dan location.href saat aplikasi dimuat ke spotify.handleRedirect.
+  - Posisi dari getCurrentState() SDK diasumsikan sudah terkini saat dibaca (sesuai 05 bagian 2.14; field timestamp tidak dipakai). Bila di browser nyata posisi hanya diperbarui saat state berubah, estimator mode browser perlu disesuaikan. Butuh pengukuran nyata.
+  - Halaman tidak memasang Referrer-Policy. Kebocoran kode otorisasi lewat Referer sebelum URL dibersihkan berdampak kecil karena kode terikat verifier PKCE, tetapi meta referrer no-referrer atau strict-origin di index.html (milik T03 atau T14) akan menutupnya.
+  - Pemetaan field playlist setelah changelog Februari 2026 (item vs track, items.total vs tracks.total) dibuat defensif dengan menerima keduanya. Bentuk pastinya belum diverifikasi terhadap respons nyata.
+  - Pesan galat untuk pemain sementara ada di src/integrations/spotify/errors.ts dan disalin dari tabel 03; T14 bisa memindahkannya ke src/ui/teks.ts sesuai 04 bagian 13.
+- Bukti: npx tsc --noEmit -p tsconfig.json: lulus tanpa galat. npx vitest run: Test Files 63 passed (63), Tests 708 passed (708), termasuk tes T03; khusus src/integrations/spotify ada 12 berkas dan 130 tes, semuanya lulus. npx prettier --check src/integrations/spotify/: "All matched files use Prettier code style!". grep -rlP '\x{2014}' src/integrations/spotify/: tidak ada hasil (exit 1). npx vite build: "built in 67ms", PWA generateSW berhasil. Semua ampersand yang tersisa adalah sintaks kode (query string di URL tes dan tipe interseksi TypeScript), bukan prosa.
+- Ukuran terukur:
+  - Tes seluruh repo: 63 berkas, 708 tes lulus; durasi vitest sekitar 3,15 detik.
+  - Tes modul Spotify: 12 berkas, 130 tes lulus.
+  - Cakupan src/integrations/spotify (v8): statements 92,84% (779/839), branches 86,11% (428/497), functions 88,44% (222/251), lines 96,64% (663/686).
+  - Estimator jam dalam simulasi (5 benih, latensi acak 20 sampai 260 ms per arah, 10% macet 700 ms): galat jangkar di bawah 80 ms di semua benih (batas yang diuji, bukan pengukuran perangkat).
+  - Polling Connect dalam simulasi timer palsu: 12 pembacaan dalam 3 detik pertama, lalu 1 pembacaan per 2 detik.
 
 ## Keputusan dan tindakan yang menunggu pemilik proyek
 
