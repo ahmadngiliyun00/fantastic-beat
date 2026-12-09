@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="1000" height="1000">
+  <!-- Langit kosmik: Malam Orbit di tepi menuju biru tua di belakang kristal.
+       Satu-satunya gradasi di identitas, hanya untuk ikon dan splash (DESIGN.md). -->
+  <defs>
+    <radialGradient id="langit" cx="50%" cy="50%" r="72%">
+      <stop offset="0" stop-color="#13235C" />
+      <stop offset="0.42" stop-color="#0E1A45" />
+      <stop offset="1" stop-color="#070B1A" />
+    </radialGradient>
+  </defs>
+  <rect width="1000" height="1000" fill="url(#langit)" />
+  <!-- Enam titik bintang di luar zona kristal. -->
+  <g fill="#EAF2FF">
+    <circle cx="168" cy="196" r="9" />
+    <circle cx="842" cy="232" r="6" />
+    <circle cx="880" cy="664" r="7" opacity="0.8" />
+    <circle cx="128" cy="742" r="6" opacity="0.8" />
+    <circle cx="676" cy="878" r="5" opacity="0.7" />
+    <path d="M790 96 L800 128 L832 138 L800 148 L790 180 L780 148 L748 138 L780 128 Z" />
+  </g>
+</svg>

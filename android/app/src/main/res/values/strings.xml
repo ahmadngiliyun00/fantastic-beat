@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Fantastic Beat</string>
+    <string name="title_activity_main">Fantastic Beat</string>
+    <string name="package_name">id.my.ngiliyun.fantasticbeat</string>
+    <string name="custom_url_scheme">id.my.ngiliyun.fantasticbeat</string>
+</resources>

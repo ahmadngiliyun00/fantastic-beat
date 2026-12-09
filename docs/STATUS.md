@@ -1,6 +1,6 @@
 # Status proyek
 
-Terakhir diperbarui: 2026-12-10, commit T12.
+Terakhir diperbarui: 2026-12-10, commit T13.
 
 Cara membaca: tabel di bawah adalah ringkasan per tugas. Bagian "Sudah", "Belum", dan "Kurang" merinci isinya. Setiap tugas memperbarui berkas ini di commit-nya sendiri.
 
@@ -20,7 +20,7 @@ Cara membaca: tabel di bawah adalah ringkasan per tugas. Bagian "Sudah", "Belum"
 | T10 | Input keyboard, sentuh, gamepad | Sebagian |
 | T11 | Penyimpanan, simpan dan muat, rekor | Sebagian |
 | T12 | Integrasi Spotify | Sebagian |
-| T13 | Aplikasi Android, iOS, dan PWA | Belum |
+| T13 | Aplikasi Android, iOS, dan PWA | Sebagian |
 | T14 | Antarmuka, HUD, dan pengendali permainan | Belum |
 | T15 | Tutorial animasi | Belum |
 | T16 | Pengujian menyeluruh dan perbaikan | Belum |
@@ -377,6 +377,47 @@ Empat usulan kontrak dari tinjauan T02 sudah diterapkan di Lampiran A dan `src/c
   - Cakupan src/integrations/spotify (v8): statements 92,84% (779/839), branches 86,11% (428/497), functions 88,44% (222/251), lines 96,64% (663/686).
   - Estimator jam dalam simulasi (5 benih, latensi acak 20 sampai 260 ms per arah, 10% macet 700 ms): galat jangkar di bawah 80 ms di semua benih (batas yang diuji, bukan pengukuran perangkat).
   - Polling Connect dalam simulasi timer palsu: 12 pembacaan dalam 3 detik pertama, lalu 1 pembacaan per 2 detik.
+
+### T13: Aplikasi Android, iOS, dan PWA
+
+- Sudah:
+  - createPlatformService() diekspor dari src/platform/index.ts dengan tanda tangan persis Lampiran A. native dan os dibaca dari Capacitor. Bukti: tsc lulus, tes 'membaca os dari Capacitor'.
+  - openExternal: tautan http dan https dibuka lewat plugin Browser di native. Skema lain dibuka lewat plugin ExternalApp bila aplikasinya terpasang, dan ditolak dengan AppError bila tidak. Di web memakai window.open, dengan cadangan location.assign. Bukti: tes di native.test.ts dan web.test.ts.
+  - onDeepLink memakai appUrlOpen ditambah getLaunchUrl. Duplikat dalam 2 detik dibuang dan browser login ditutup otomatis. Bukti: tes, dan di emulator intent VIEW fantasticbeat://spotify-callback?code=uji tercatat di WebView.
+  - haptic (Haptics di native, navigator.vibrate di web), keepAwake (KeepAwake di native, Wake Lock di web yang diminta ulang setelah tab kembali terlihat), onBackground/onForeground (appStateChange di native, visibilitychange di web), setAudioSessionMode (navigator.audioSession playback/ambient hanya di web), hideSplash, pickAudioFile (input audio/* tersembunyi, batal menghasilkan null), dan shareText (Filesystem Cache lalu Share di native, unduhan Blob di web). Semuanya diuji.
+  - Service worker didaftarkan hanya di web produksi lewat import dinamis virtual:pwa-register (src/platform/sw.ts).
+  - capacitor.config.ts: appId id.my.ngiliyun.fantasticbeat, appName Fantastic Beat, webDir dist. Splash, status bar, dan SystemBars memakai #070B1A. Splash Android 12 ke atas juga diberi windowSplashScreenBackground #070B1A.
+  - npx cap add android dan npx cap add ios berhasil. Android punya intent-filter VIEW, DEFAULT, BROWSABLE untuk skema fantasticbeat, serta queries untuk com.spotify.music dan intent spotify:. iOS punya CFBundleURLTypes fantasticbeat, LSApplicationQueriesSchemes spotify, dan AVAudioSession .playback dengan [.mixWithOthers] di AppDelegate. plutil -lint lulus.
+  - Signing rilis Gradle membaca FB_KEYSTORE_PATH, FB_KEYSTORE_PASSWORD, FB_KEY_ALIAS, dan FB_KEY_PASSWORD dari lingkungan. Tidak ada rahasia di repo.
+  - scripts/build-android.sh menghasilkan APK yang terpasang di emulator. Bukti: release/FantasticBeat-v0.0.0-debug.apk (6.907.560 byte), adb install Success, am start Status ok, lalu tangkapan layar aplikasi dilihat dengan Read.
+  - Ikon tampil di Android: tangkapan layar layar utama emulator memperlihatkan kristal heksagon di atas langit kosmik.
+  - SVG logo ditulis sendiri (resources/crystal.svg dan resources/sky.svg) lalu dirender dengan sharp lewat scripts/generate-icons.mjs. Hasilnya diperiksa dengan Read (icon.png, icon-192, maskable-512, splash). Setelah itu npx capacitor-assets generate --ios --android membuat 148 aset Android dan 14 aset iOS.
+  - Berkas build tidak ikut commit: android/app/build sudah dihapus dan diabaikan, ios/.gitignore kini mengabaikan DerivedData*, dan release/ diabaikan oleh .gitignore akar.
+- Belum:
+  - Build iOS simulator, pemasangan, dan tangkapan layar di simulator iPhone belum berhasil karena disk penuh. xcodebuild gagal dengan 'No space left on device' saat sisa ruang 116 sampai 250 MB. Perlu dijalankan ulang (npm run ios:sim atau scripts/build-ios-sim.sh) setelah ruang disk dikosongkan.
+  - Ikon di iOS belum terlihat langsung, dengan sebab yang sama. Aset AppIcon dan Splash sudah dibuat di Assets.xcassets.
+  - scripts/build-ios-unsigned-ipa.sh dan mode rilis build-android.sh (dengan keystore) belum dijalankan.
+  - Pemeriksaan Spotify yang menjawab true belum teruji karena aplikasi Spotify tidak ada di emulator. Yang teruji baru jawaban false dan deklarasi queries.
+- Kurang (catatan dan utang):
+  - Kontrak PlatformService tidak punya metode canOpen. Karena @capacitor/app-launcher bukan dependensi dan package.json tidak boleh diubah, saya menulis plugin native kecil ExternalApp (Java dan Swift). Di native, openExternal('spotify:...') membuka aplikasi bila terpasang dan menolak dengan AppError kode 'tidak-dikenal' bila tidak. T12 perlu menangkap galat ini lalu membuka https://open.spotify.com/... sebagai cadangan.
+  - index.html (bukan berkas T13) belum menautkan public/icons/favicon.svg dan apple-touch-icon.png. T14 atau integrasi perlu menambahkan link rel=icon dan rel=apple-touch-icon.
+  - main.tsx belum memanggil createPlatformService() maupun hideSplash(). Karena itu splash dibuat menutup otomatis setelah 3 detik sebagai pengaman. T14 sebaiknya memanggil platform.hideSplash() begitu antarmuka siap.
+  - DESIGN.md tidak punya mode terang, jadi splash.png dan splash-dark.png sengaja dibuat sama-sama bertema langit kosmik.
+  - Di iOS, setAudioSessionMode sengaja tidak melakukan apa pun: sesi playback dengan mixWithOthers dipasang tetap dari AppDelegate untuk kedua mode. Efek nyata audio WKWebView terhadap Spotify perlu diuji di iPhone (T16).
+  - Ikon monokrom untuk ikon bertema Android 13 belum dibuat, karena dukungannya di @capacitor/assets belum terverifikasi.
+  - @capacitor-community/keep-awake 8.0.1 memberi peringatan 'built for Capacitor 8' saat cap add ios. Kompatibilitasnya baru terbukti di Android, karena plugin terdaftar di WebView.
+  - versionName Android masih 1.0 dari template. Penaikan versi diatur T18 sesuai docs/08 bagian 8.1.
+  - Di dok emulator, ikon tampil dengan cincin toska. Kemungkinan itu cincin saran aplikasi dari Pixel Launcher, bukan bagian ikon, tetapi belum dipastikan lewat laci aplikasi.
+- Bukti: npx tsc --noEmit -p tsconfig.json: lulus (keluar 0). npx vitest run: 54 berkas tes lulus, 609 tes lulus, termasuk 31 tes baru di src/platform dan tes T03. npx prettier --check src/platform capacitor.config.ts scripts/generate-icons.mjs: "All matched files use Prettier code style!". grep em dash di semua berkas saya: kosong. npx vite build: lulus ("built in 75ms"), PWA precache 21 entri (177,43 KiB), dist/icons memuat kelima ikon. Bundel uji coba src/platform/index.ts lewat API build Vite berhasil me-resolve virtual:pwa-register. xcrun swiftc -parse pada tiga berkas Swift: lulus. Build iOS simulator GAGAL karena disk penuh (No space left on device), bukan karena galat kode.
+- Ukuran terukur:
+  - Build APK debug lewat scripts/build-android.sh (npm run build, cap sync, assembleDebug): 32 detik, dengan Gradle 'BUILD SUCCESSFUL in 28s' dan 315 task
+  - Ukuran APK debug: 6.907.560 byte
+  - Waktu buka dingin aplikasi di emulator Pixel_10_Pro (am start -W TotalTime): 6419 ms
+  - npx cap add android: 15,4 detik (Syncing Gradle 14,51 detik); npx cap add ios: 0,8 detik
+  - node scripts/generate-icons.mjs: 0,84 detik; npx capacitor-assets generate: sekitar 1,8 detik untuk 148 aset Android (2,9 MB) dan 14 aset iOS (3,46 MB)
+  - npm run build (web): 2,6 detik; PWA precache setelah ikon ditambahkan: 21 entri, 177,43 KiB
+  - Build iOS simulator: gagal setelah 54 detik (percobaan pertama) dan 15 detik (percobaan kedua) karena disk penuh, jadi belum ada waktu build iOS yang sah
+  - Ukuran ikon: icon-192.png 9.482 byte, icon-512.png 26.562 byte, icon-maskable-512.png 26.867 byte (diukur sebelum ikon dirender ulang dengan desain akhir)
 
 ## Keputusan dan tindakan yang menunggu pemilik proyek
 
