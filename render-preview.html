@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Uji renderer Fantastic Beat</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: #070b1a;
+        color: #eaf2ff;
+        font:
+          13px/1.4 system-ui,
+          sans-serif;
+        overflow: hidden;
+      }
+      #panggung {
+        position: fixed;
+        inset: 0;
+      }
+      #kontrol {
+        position: fixed;
+        top: 8px;
+        left: 8px;
+        right: 8px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        pointer-events: none;
+      }
+      .grup {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 4px;
+        padding: 4px 6px;
+        background: rgba(16, 23, 46, 0.92);
+        pointer-events: auto;
+        clip-path: polygon(
+          0 0,
+          calc(100% - 8px) 0,
+          100% 8px,
+          100% 100%,
+          8px 100%,
+          0 calc(100% - 8px)
+        );
+      }
+      .grup span {
+        color: #a9b6d3;
+        margin-right: 2px;
+      }
+      button {
+        min-height: 32px;
+        padding: 0 8px;
+        border: 1px solid #5a6a91;
+        background: #10172e;
+        color: #eaf2ff;
+        font: inherit;
+        cursor: pointer;
+      }
+      button[aria-pressed='true'] {
+        border-color: #2ee6c5;
+        color: #2ee6c5;
+      }
+      button:focus-visible {
+        outline: 3px solid #2ee6c5;
+        outline-offset: 1px;
+      }
+      #statistik {
+        position: fixed;
+        left: 8px;
+        bottom: 8px;
+        padding: 4px 8px;
+        background: rgba(16, 23, 46, 0.92);
+        font-variant-numeric: tabular-nums;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="panggung"></div>
+    <div id="kontrol"></div>
+    <div id="statistik" aria-live="off"></div>
+    <script type="module" src="/src/render/dev/preview.ts"></script>
+  </body>
+</html>

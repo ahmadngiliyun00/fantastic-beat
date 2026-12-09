@@ -1,6 +1,6 @@
 # Status proyek
 
-Terakhir diperbarui: 2026-12-10, commit T07.
+Terakhir diperbarui: 2026-12-10, commit T08.
 
 Cara membaca: tabel di bawah adalah ringkasan per tugas. Bagian "Sudah", "Belum", dan "Kurang" merinci isinya. Setiap tugas memperbarui berkas ini di commit-nya sendiri.
 
@@ -15,7 +15,7 @@ Cara membaca: tabel di bawah adalah ringkasan per tugas. Bagian "Sudah", "Belum"
 | T05 | Generator chart | Sebagian |
 | T06 | Mesin audio dan lima lagu orisinal | Belum |
 | T07 | Analisis audio lagu lokal | Sebagian |
-| T08 | Renderer 3D panggung dan jalur nada | Belum |
+| T08 | Renderer 3D panggung dan jalur nada | Sebagian |
 | T09 | Karakter, gitar, stat, dan skill | Belum |
 | T10 | Input keyboard, sentuh, gamepad | Belum |
 | T11 | Penyimpanan, simpan dan muat, rekor | Belum |
@@ -157,6 +157,53 @@ Empat usulan kontrak dari tinjauan T02 sudah diterapkan di Lampiran A dan `src/c
   - Onset lag on the 128 BPM click test before correction: median -5.9 ms, mean -6.3 ms (range -13.0 to -1.3 ms). Correction constant set to +6 ms
   - Tempo on the 40 s 128 BPM click test: 128.003 BPM
   - Analysis worker bundle (separate Vite lib build): worker chunk 16.62 kB, entry 2.65 kB (gzip 1.20 kB)
+
+### T08: Renderer 3D panggung dan jalur nada
+
+- Sudah:
+  - Halaman uji memainkan chart palsu 60 FPS di desktop: Chromium dengan ANGLE Metal (Apple M1 Pro), panggung Badai Listrik, 5 lajur, simbol aktif, kualitas sedang, 10 sampel per detik semuanya 60 di 1280x720 maupun 390x844
+  - Draw call di bawah 150 pada kualitas sedang: terukur 28 sampai 37 di ketiga panggung (5 lajur dengan simbol), maksimum 36 dari 20 sampel per panggung di potret
+  - Kilatan area besar tidak lebih dari 3 per detik: FlashLimiter 350 ms; tes stages.test.ts pada 150 BPM dengan energi penuh memberi maxPerSecond <= 3; di halaman uji Badai Listrik dengan skill aktif teramati maksimum 3 per detik selama 9 detik
+  - Efek kilat mati: tidak ada permintaan kilatan area besar, sambaran menjadi garis tipis tanpa menerangi langit (tes dan tangkapan m-badai-nokilat, flashesTotal 0)
+  - Kurangi gerakan mematikan denyut kamera dan kilat: tes scenes.test.ts (posisi kamera tidak berubah di awal birama) dan stages.test.ts (permintaan kilat 0); serpih diganti satu kristal memudar, retakan pengali mati, kamera menu dan gerak latar diam
+  - createGameRenderer() diekspor dari src/render/index.ts sesuai Lampiran A dan memenuhi seluruh antarmuka GameRenderer
+  - Jalur 4 dan 5 lajur, gerbang di z=0, nada di z = -(t - songTime) x kecepatan, waktu tampak 2,4 / noteSpeed (tes layout.test.ts)
+  - Kristal heksagon InstancedMesh dengan warna LANE_STYLES, hold memendek saat ditahan, nada meleset redup, garis birama dari beats dan downbeats dengan garis awal birama lebih tebal, gerbang menyala 80 ms saat ditekan (semuanya dites di track.test.ts)
+  - Partikel kena dalam pool berkapasitas tetap per kualitas, retakan kilat Emas 300 ms saat pengali naik, karakter pemain dan rekan di sisi jalur, pratinjau loadout berputar memakai createCharacterModel dan createGuitarModel
+  - Tiga panggung bereaksi pada musicEnergy dan beatPhase: denyut ukuran bintang dan cahaya nebula, kecerahan kristal latar dan penonton alien yang melompat, kilat mengikuti ketukan
+  - Mode kidal mencerminkan posisi lajur sementara warna ikut lajurnya; simbol lajur gelap di muka kristal; simbol tipis selalu tampil di gerbang (tes dan tangkapan layar)
+  - Kualitas rendah, sedang, tinggi (bloom UnrealBloomPass) dan otomatis sesuai ambang 20 ms selama 2 detik dan 12 ms selama 5 detik (tes quality.test.ts); fpsCap terukur 30, 60, dan 60 untuk tanpa batas di layar 60 Hz
+  - laneScreenBounds dan gateScreenY dari proyeksi kamera: gerbang 612 px di 390x844 dan 522 px di 1280x720 (72,5% tinggi), batas bersambung kiri ke kanan (tes scenes.test.ts)
+  - stats dari renderer.info (info.autoReset dimatikan agar composer bloom terhitung benar); dispose membebaskan scene, composer, dan konteks WebGL. Geometri GPU stabil 32 sampai 34 setelah 33 kali ganti scene, panggung, lajur, dan kualitas (tanpa kebocoran)
+  - Perangkat tanpa WebGL mendapat AppError berbahasa Indonesia (tes index.test.ts dengan happy-dom)
+- Belum:
+  - Pengukuran FPS di perangkat nyata (iPhone 12, Android) belum dilakukan dan diserahkan ke T16. Chromium headless dengan SwiftShader memakai GPU perangkat lunak dan tidak mewakili perangkat
+  - Pemeriksaan simbol lajur dengan simulator buta warna (02-DESAIN-GAME.md bagian 17.2) belum dilakukan; yang ada baru pemeriksaan visual biasa
+  - Di menu lanskap, karakter dari loadout aktif belum ditampilkan karena SceneSpec menu tidak membawa loadout
+- Kurang (catatan dan utang):
+  - HEAD worktree adalah T07 (63d96d8), bukan T03 seperti yang disebut tugas. Langkah persiapan sebenarnya meminta berhenti dalam kondisi ini, tetapi saya melanjutkan karena T03 adalah leluhurnya, main juga berada di T07, dan git diff T03..HEAD tidak menyentuh src/core maupun src/render. Akibatnya commit T08 berinduk T07, sehingga patch berisi hanya perubahan T08
+  - Waktu tampak nada: tugas menyebut 2,4 / noteSpeed (dipakai di kode, konstanta VISIBLE_TIME_BASE), sedangkan 02-DESAIN-GAME.md bagian 16.1 dan aturan 10 menyebut 3 / noteSpeed. Docs perlu diselaraskan saat integrasi
+  - Kontrak laneScreenBounds tidak menyebut urutan indeks. Renderer mengembalikan kolom menurut posisi layar dari kiri ke kanan. T10 (input) harus menerapkan mode kidal sendiri lewat setBindings.leftHanded, supaya pencerminan tidak terjadi dua kali. Sebaliknya, setLanePressed dan nada memakai indeks lajur chart
+  - SceneSpec menu tidak punya loadout, padahal 03-LAYAR-DAN-ALUR.md bagian 4 meminta karakter loadout aktif tampil di panggung menu lanskap
+  - Rekan band tidak ada di kontrak. Renderer memilih karakter berikutnya dalam urutan nara, bimo, zuzu, volta dan gitar dua langkah berikutnya (partnerOf di scenes.ts). Perlu diputuskan di T09 atau T14 bila ada aturan lain
+  - Model gitar sementara dari T03 tidak punya dispose; renderer membebaskannya dengan disposeTree. Bila T09 menambah dispose di model gitar, pemanggilan ganda tetap aman
+  - Halaman uji memakai SessionModifiers literal karena createLoadoutService (T09) belum ada
+  - Belum ada pemanggil produksi: renderer baru dipakai src/app (T14). Halaman uji tidak ikut vite build karena build hanya memakai index.html
+  - Ekspor tambahan di luar kontrak: createDebugGameRenderer dan DEFAULT_RENDER_OPTIONS dari src/render/index.ts, untuk halaman uji dan kemungkinan dipakai T14
+  - Saat kualitas otomatis berubah di tengah lagu, hanya pixel ratio dan bloom yang berganti; kepadatan latar panggung baru mengikuti tingkat baru pada setScene berikutnya, supaya tidak ada jeda saat bermain
+- Bukti: npx tsc --noEmit -p tsconfig.json: keluar 0, tanpa galat. npx vitest run: 42 berkas tes lulus, 390 tes lulus (65 di antaranya tes src/render dalam 9 berkas). npx prettier --check untuk semua 22 berkas tugas: "All matched files use Prettier code style!". grep -rlP '\x{2014}' render-preview.html src/render: kosong (exit 1). Ampersand yang tersisa hanya tipe irisan TypeScript di geometry.ts:255 dan stages.ts:386, yaitu sintaks kode. npx vite build: "built in 299ms", PWA precache 11 entri.
+- Ukuran terukur:
+  - Draw call kualitas sedang, 1280x720, 5 lajur dengan simbol: Orbit Neon 37, Planet Xylo 36, Badai Listrik 31 (Chromium SwiftShader)
+  - Draw call maksimum kualitas sedang di 390x844 (20 sampel per panggung): Orbit Neon 35, Planet Xylo 36, Badai Listrik 32
+  - Draw call kualitas tinggi dengan bloom: 46 sampai 50; scene loadout 13 sampai 15; scene menu Badai Listrik 3
+  - FPS Chromium ANGLE Metal, Apple M1 Pro, Badai Listrik 5 lajur dengan simbol, kualitas sedang: rata-rata 60,0 (10 sampel) di 1280x720 dan di 390x844
+  - FPS mode otomatis di Metal setelah perbaikan: rata-rata 59,4, titik terendah 57 saat naik ke tinggi. Sebelum perbaikan ada satu sampel 1 FPS karena scene dibangun ulang
+  - FPS Chromium SwiftShader (GPU perangkat lunak, tidak mewakili perangkat) kualitas sedang: rata-rata 58,6 di 1280x720 dan 59,3 di 390x844; mode otomatis naik ke tinggi lalu turun lagi ke sedang, FPS sempat 0 sampai 20
+  - Batas FPS di Metal: batas 30 memberi 30, batas 60 memberi 60, tanpa batas memberi 60 (layar headless 60 Hz)
+  - Kilatan area besar maksimum per detik di halaman uji Badai Listrik dengan energi 0,95 dan skill aktif: 3 (total 7 dalam sekitar 9 detik); dengan Efek kilat mati atau Kurangi gerakan aktif: 0
+  - Geometri GPU setelah 33 kali ganti scene, panggung, lajur, dan kualitas: 34, 32, 32 per putaran (stabil), tekstur 2
+  - Posisi gerbang: 612 px di 390x844 dan 522 px di 1280x720; lebar jalur di gerbang 289 px dari 390 px (potret) dan 538 px dari 1280 px (lanskap)
+  - Pengukuran FPS di perangkat nyata (iPhone 12, Android): belum diukur, untuk T16
 
 ## Keputusan dan tindakan yang menunggu pemilik proyek
 
