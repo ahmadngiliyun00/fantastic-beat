@@ -1,0 +1,34 @@
+# Dependensi dan hasil build
+node_modules/
+dist/
+dev-dist/
+coverage/
+.vite/
+*.tsbuildinfo
+
+# Hasil uji end-to-end
+playwright-report/
+test-results/
+
+# Berkas lokal dan rahasia
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+
+# Kunci penandatangan aplikasi (jangan pernah di-commit)
+*.jks
+*.keystore
+keystore.properties
+
+# Artefak rilis lokal (diunggah ke GitHub Releases, bukan ke repo)
+release/
+*.apk
+*.aab
+*.ipa
+
+# Catatan kerja lokal Claude Code
+.claude/napkin.md
+.claude/settings.local.json
+.claude/worktrees/
