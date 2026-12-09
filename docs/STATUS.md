@@ -1,6 +1,6 @@
 # Status proyek
 
-Terakhir diperbarui: 2026-12-10, commit T09.
+Terakhir diperbarui: 2026-12-10, commit T10.
 
 Cara membaca: tabel di bawah adalah ringkasan per tugas. Bagian "Sudah", "Belum", dan "Kurang" merinci isinya. Setiap tugas memperbarui berkas ini di commit-nya sendiri.
 
@@ -17,7 +17,7 @@ Cara membaca: tabel di bawah adalah ringkasan per tugas. Bagian "Sudah", "Belum"
 | T07 | Analisis audio lagu lokal | Sebagian |
 | T08 | Renderer 3D panggung dan jalur nada | Sebagian |
 | T09 | Karakter, gitar, stat, dan skill | Sebagian |
-| T10 | Input keyboard, sentuh, gamepad | Belum |
+| T10 | Input keyboard, sentuh, gamepad | Sebagian |
 | T11 | Penyimpanan, simpan dan muat, rekor | Belum |
 | T12 | Integrasi Spotify | Belum |
 | T13 | Aplikasi Android, iOS, dan PWA | Belum |
@@ -236,6 +236,42 @@ Empat usulan kontrak dari tinjauan T02 sudah diterapkan di Lampiran A dan `src/c
   - Kualitas tinggi, segitiga karakter dengan gitar: Nara 2640 sampai 3656, Bimo 2222 sampai 3238, Zuzu 6852 sampai 7868, Volta 2496 sampai 3512.
   - Tes: 393 tes lulus di 37 berkas (seluruh repo), 68 di antaranya milik T09 di 3 berkas. Durasi vitest sekitar 2,86 detik.
   - vite build selesai dalam 285 ms, precache PWA 11 entri 104,97 KiB.
+
+### T10: Input keyboard, sentuh, gamepad
+
+- Sudah:
+  - Persiapan: folder salvage T10 tidak ada. Riwayat git memuat 36afd9a T03, dengan HEAD awal ede7b43 T09. node_modules disalin dengan clone APFS. package.json dan package-lock.json tidak diubah
+  - Tes pemetaan tombol 4 lajur: mapping.test.ts 'memetakan D F J K ke lajur 0 sampai 3' dan index.test.ts 'memetakan 4 lajur dengan timestamp dari event.timeStamp'
+  - Tes pemetaan tombol 5 lajur: mapping.test.ts 'memetakan D F Spasi J K ke lajur 0 sampai 4' dan index.test.ts 'memetakan 5 lajur dan mencegah gulir Spasi' (defaultPrevented true)
+  - Pengulangan tombol diabaikan: keyboard.test.ts 'mengabaikan pengulangan tombol saat ditahan' dan index.test.ts 'mengabaikan pengulangan tombol' (hanya ada lane-down lalu lane-up)
+  - Dua jari di dua lajur menghasilkan dua lane-down: index.test.ts dengan PointerEvent happy-dom, pointerId 1 dan 2 menghasilkan lane-down lajur 0 dan lajur 2
+  - Jari bergeser keluar lajur menghasilkan lane-up: index.test.ts 'jari bergeser keluar lajur menghasilkan lane-up'. Bergeser ke lajur lain menghasilkan lane-up lalu lane-down, dan pointercancel menghasilkan lane-up; keduanya punya tes
+  - Timestamp memakai event.timeStamp: keyboard.test.ts dan index.test.ts memeriksa perfMs sama dengan timeStamp event (1234.5, 1000 sampai 1003). Sentuh juga diuji dengan perfMs 2000 dan 2001
+  - Mode kidal: tes keyboard, gamepad, dan sentuh membuktikan kontrol paling kiri memicu lajur laneCount - 1
+  - Mode menu: aksi atas, bawah, kiri, kanan, pilih (Enter, Spasi), kembali (Escape, Backspace), dan jeda (KeyP) punya tes. Backspace dan Spasi di isian teks tidak dipancarkan, sedangkan Escape tetap dipancarkan
+  - Zona sentuh bawah (mulai 48 px di atas gerbang) dan penuh punya tes. touch-action none dipasang saat attach dan dipulihkan saat detach
+  - Gamepad: deteksi tepi, Gamepad.timestamp bila masuk akal, tombol analog dengan nilai 0.5 ke atas, skill dan jeda, D-pad, A, B, dan Start di menu, stik kiri dengan histeresis, serta pelepasan lajur saat gamepad terputus. Semuanya punya tes
+  - captureNextKey: mengembalikan code tombol, Escape mengembalikan null, panggilan baru membatalkan yang lama, dan tetap bekerja tanpa pendengar lain. Semuanya punya tes
+  - Bentrok tombol: findKeyConflict(s), listKeyConflicts, dan assignKey (tukar tanpa mengubah masukan) punya tes. Tombol default dipastikan tanpa bentrok
+- Belum:
+  - Pengujian di perangkat nyata (sentuh di HP, gamepad fisik) belum dilakukan. Semua tes memakai happy-dom dan objek tiruan
+- Kurang (catatan dan utang):
+  - Docs dan tugas tidak sejalan soal jari yang bergeser. 02-DESAIN-GAME.md bagian 2.3 menulis bahwa jari yang bergeser keluar dari kolomnya melepas lajur itu dan tidak menekan lajur sebelah. Tugas T10 meminta jari yang bergeser ke lajur lain menghasilkan lane-up lalu lane-down. Implementasi mengikuti tugas. Saat integrasi, docs perlu diselaraskan, atau perilaku diubah di touch.ts (onMove).
+  - 02-DESAIN-GAME.md bagian 17.4 menulis 'keyboard tetap' untuk mode kidal, sedangkan tugas meminta keyboard ikut dicerminkan (tombol paling kiri memicu lajur yang tampil paling kiri). Implementasi mengikuti tugas, jadi kalimat di docs perlu diperjelas.
+  - Kontrak laneScreenBounds tidak menyebut urutan indeks. T10 menganggap urutannya menurut posisi layar dari kiri ke kanan, sesuai implementasi T08 dan catatan STATUS T08, lalu mencerminkan sendiri saat kidal. Bila T08 kelak membalik urutan bounds, pencerminan akan terjadi dua kali.
+  - 03-LAYAR-DAN-ALUR.md menyebut LB dan RB untuk ganti tab serta Page Up dan Page Down untuk slider. InputAction di kontrak tidak punya aksi tab atau langkah besar, jadi tombol-tombol itu tidak dipancarkan di mode menu. Bila diperlukan, kontrak perlu ditambah di src/core.
+  - Tab dan Shift+Tab tidak dipancarkan. Tombol itu dibiarkan ke fokus bawaan browser, sesuai tabel navigasi menu.
+  - Mode menu tidak memanggil preventDefault, supaya UI (T14) bebas memakai klik bawaan tombol, Enter, dan Spasi. T14 perlu memutuskan sendiri kapan mencegah gulir panah.
+  - Deteksi bentrok baru mencakup tombol keyboard. Bentrok indeks tombol gamepad belum ada fungsinya karena docs tidak meminta pengaturan ulang gamepad.
+  - assignKey ke slot baru (indeks di luar panjang daftar skill atau jeda) yang bentrok dengan lajur akan mengosongkan slot lajur itu menjadi string kosong. Layar Pengaturan (T14) perlu menampilkannya sebagai belum diatur.
+  - Ekspor tambahan di luar Lampiran A, sebagai utilitas yang tidak mengubah kontrak: createInputServiceWith, assignKey, findKeyConflict, findKeyConflicts, listKeyConflicts, mirrorLane, laneAtPoint, TOUCH_ZONE_MARGIN_PX, serta tipe KeyGroup, KeySlot, ControlBindings, dan InputMode.
+  - Margin zona sentuh bawah ditetapkan 48 px di atas gerbang (konstanta TOUCH_ZONE_MARGIN_PX). Docs tidak menyebut angkanya, jadi angka ini perlu dikonfirmasi pemilik proyek atau saat uji perangkat.
+- Bukti: Semua pemeriksaan lulus. npx tsc --noEmit -p tsconfig.json: tanpa galat (exit 0). npx vitest run: 49 berkas tes lulus, 525 tes lulus, termasuk tes T03 (hash, rng, settings, time). Tes milik T10 ada di 4 berkas dengan 67 tes, semuanya lulus. npx prettier --check src/input/: All matched files use Prettier code style. grep em dash di src/input/: kosong. Pencarian ampersand hanya menemukan operator intersection TypeScript di mapping.ts (sintaks kode, boleh). npx vite build: built, PWA precache 11 entri.
+- Ukuran terukur:
+  - Tes T10: 67 tes di 4 berkas lulus (vitest, durasi 350 ms)
+  - Seluruh tes proyek: 525 tes di 49 berkas lulus (durasi 3,01 detik)
+  - Cakupan src/input (vitest --coverage, v8): baris 98,3 persen, statement 95,02 persen, cabang 89,09 persen, fungsi 97,56 persen. Per berkas (baris): gamepad.ts 95,23, index.ts 100, keyboard.ts 95,83, mapping.ts 100, touch.ts 100. Angka ini diukur sebelum perbaikan pointerdown ganda di touch.ts, yang hanya menambah satu baris
+  - vite build: PWA precache 11 entri, 104,97 KiB
 
 ## Keputusan dan tindakan yang menunggu pemilik proyek
 
