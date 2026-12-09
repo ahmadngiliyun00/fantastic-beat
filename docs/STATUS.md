@@ -1,6 +1,6 @@
 # Status proyek
 
-Terakhir diperbarui: 2026-12-10, commit T11.
+Terakhir diperbarui: 2026-12-10, commit T06.
 
 Cara membaca: tabel di bawah adalah ringkasan per tugas. Bagian "Sudah", "Belum", dan "Kurang" merinci isinya. Setiap tugas memperbarui berkas ini di commit-nya sendiri.
 
@@ -13,7 +13,7 @@ Cara membaca: tabel di bawah adalah ringkasan per tugas. Bagian "Sudah", "Belum"
 | T03 | Kerangka proyek dan kontrak modul | Selesai |
 | T04 | Logika permainan inti | Selesai |
 | T05 | Generator chart | Sebagian |
-| T06 | Mesin audio dan lima lagu orisinal | Belum |
+| T06 | Mesin audio dan lima lagu orisinal | Sebagian |
 | T07 | Analisis audio lagu lokal | Sebagian |
 | T08 | Renderer 3D panggung dan jalur nada | Sebagian |
 | T09 | Karakter, gitar, stat, dan skill | Sebagian |
@@ -301,6 +301,43 @@ Empat usulan kontrak dari tinjauan T02 sudah diterapkan di Lampiran A dan `src/c
   - vite build selesai dalam 403 ms, precache PWA 11 entri (104.97 KiB)
   - Ukuran kode T11: 1511 baris di 7 berkas (775 baris kode, 736 baris tes)
   - Uji mutasi tx.abort(): 2 dari 53 tes gagal saat pembatalan dimatikan
+
+### T06: Mesin audio dan lima lagu orisinal
+
+- Sudah:
+  - Fungsi pabrik sesuai Lampiran A: createAudioService(platform: PlatformService) di src/audio/index.ts dan createBuiltinSongService(audio: AudioService) di src/songs/index.ts. Untuk tes juga diekspor createAudioServiceWith dan createBuiltinSongServiceWith yang menerima ketergantungan palsu.
+  - Satu AudioContext dengan latencyHint 'interactive' dibuat saat unlock pertama. Bukti: tes 'pabrik bawaan membuat AudioContext dengan latencyHint interactive' dan 'unlock membuat satu konteks' (unlock dipanggil paralel dan berulang, konteks tetap satu, resume dipanggil). Tanpa Web Audio, unlock menolak dengan AppError 'audio-terkunci' (teruji).
+  - setVolumes memotong nilai ke 0 sampai 1 dan tetap berlaku bila diatur sebelum unlock. setSessionMode diteruskan ke platform.setAudioSessionMode. decode menyalin ArrayBuffer, dan galat dekode menjadi AppError 'audio-format' berpesan Indonesia. Semuanya teruji.
+  - Rumus jam pemutar buffer dari 04 bagian 4 dipisah sebagai fungsi murni di clock.ts (planStart, startArgs, songTimeAt, rebaseAnchor, audibleContextTime, readOutputStamp, latencyOf, correctSongTime) dan diuji dengan jam palsu, termasuk fallback outputLatency lalu baseLatency serta cap waktu kosong atau basi.
+  - Pemutar buffer teruji dengan konteks dan jam palsu: lead-in negatif, now dan toSongTime dengan latensi dan offset audio, pause dan play, setRate saat bermain tanpa lompatan waktu, setRate saat lead-in, batas kecepatan 0,5 sampai 1, nudge, onEnded hanya saat buffer habis, stop, resume konteks tertangguh, dan dispose.
+  - Metronom kalibrasi memakai penjadwal lihat ke depan dengan aksen tiap 4 ketukan. Waktu klik dilaporkan dalam domain performance.now() termasuk latensi keluaran, klik yang belum terdengar tidak dilaporkan (teruji di metronome.test.ts dan lewat layanan di index.test.ts).
+  - playSfx: suara sintesis pendek untuk kedelapan SfxName, paling lama 0,6 detik, posisi stereo mengikuti lajur. Diam sebelum unlock dan saat volume efek 0. Tiap efek dirender dengan OfflineAudioContext node-web-audio-api: tidak hening dan puncak di bawah 1.
+  - Lima lagu orisinal sesuai 02 bagian 12, dengan id, BPM, panggung, dan durasi teruji: langkah-pertama 92 BPM 62,5 s, orbit-neon 118 BPM 112,3 s, planet-xylo 104 BPM 113,3 s, badai-listrik 128 BPM 115,0 s, hujan-meteor 150 BPM 111,3 s. Setiap lagu punya bagian Pembuka, Bait, Reff, Jembatan, Penutup, progresi akor, bass bergerak, lead, isian drum di akhir bagian, dan dinamika antarbagian (tes selisih energi antarbagian di atas 0,15).
+  - Render OfflineAudioContext stereo 44,1 kHz dengan kompresor bus, reverb konvolusi dari impuls buatan berbenih, pembatas, dan kurva lunak. Potongan 6 detik dari Reff tiap lagu tidak hening (RMS di atas 0,05 per kanal), puncak di bawah 1,0, dan kanal kiri dan kanan berbeda. Render ulang identik (deterministik). Puncak render penuh kelima lagu 0,893.
+  - SongAnalysis valid untuk tiap lagu (catalog.test.ts): beats berjarak tepat 60/bpm, downbeats tiap 4 ketukan, beatsPerBar 4, sections per bagian lagu dengan panjang paling banyak 8 birama dan jatuh di downbeat, events urut, waktu tiap peristiwa tepat di grid 1/16 sesuai BPM, pitch MIDI pada bass, lead, dan chord, energy sepanjang beats, origin 'komposisi', generator 'komposisi@1'.
+  - 40 chart (5 lagu x 4 tingkat x 4 dan 5 lajur) dari generator T05 lolos validate tanpa pelanggaran (catalog.test.ts, usulan 06 bagian 10.1).
+  - Angka kesulitan 1 sampai 10 dan naik dari Mudah ke Ahli: langkah-pertama 1/2/4/6, orbit-neon 2/4/6/7, planet-xylo 3/5/7/8, badai-listrik 3/5/7/9, hujan-meteor 4/6/8/10.
+  - prepare(id, onProgress) teruji dengan render penuh langkah-pertama: buffer stereo 44,1 kHz, durasi cocok dengan analysis.durationSec, progres naik dari 0 sampai 1, persiapan ulang memakai hasil simpanan, id tidak dikenal ditolak dengan AppError berpesan Indonesia.
+- Belum:
+  - Kriteria 'render satu lagu di browser desktop kurang dari 3 detik' belum diukur, sesuai arahan tugas (diukur di T16). Waktu render di Node jauh di atas 3 detik (lihat measurements), jadi T16 perlu memastikan angka browser-nya.
+  - Lagu belum didengarkan oleh telinga manusia. Kualitas musikal hanya diperiksa lewat struktur, statistik sinyal, dan tes.
+- Kurang (catatan dan utang):
+  - Lampiran A menyebut AudioContext dibuat saat unlock pertama. Bila decode, createBufferPlayer, atau createMetronome dipanggil sebelum unlock, implementasi tetap membuat konteks tunggal yang sama dalam keadaan tertangguh, lalu unlock melanjutkannya. T14 sebaiknya tetap memanggil unlock di gesture pertama.
+  - Parameter audio pada createBuiltinSongService belum dipakai, karena AudioBuffer dari OfflineAudioContext bisa diputar di konteks mana pun. Parameter dipertahankan demi kontrak.
+  - Klik metronom dialirkan lewat bus musik, bukan bus efek, supaya kalibrasi tetap terdengar walau volume efek 0. Bila docs menghendaki bus efek, perlu ditegaskan.
+  - Kontrak belum punya ErrorCode khusus untuk lagu bawaan yang tidak ditemukan atau gagal dirender, jadi dipakai 'tidak-dikenal' dengan pesan Indonesia. Browser tanpa OfflineAudioContext memakai 'audio-terkunci'.
+  - Layanan lagu hanya menyimpan satu lagu terakhir (satu lagu stereo 44,1 kHz sekitar 40 MB) agar memori di HP aman.
+  - Waktu render di Node sangat dipengaruhi beban mesin. Saat pengukuran, mesin dipakai bersama agen lain (load average 10,83 pada 8 inti), sehingga angkanya berubah besar antarproses. Render di node-web-audio-api tumbuh kira-kira sebanding dengan jumlah node aktif. Bila di browser masih di atas target, T16 bisa mempertimbangkan sampel drum yang dirender sekali, reverb lebih pendek, atau render bertahap.
+- Bukti: npx tsc --noEmit -p tsconfig.json: lulus tanpa keluaran galat. npx vitest run: Test Files 61 passed (61), Tests 732 passed (732), termasuk tes T03 dan semua tes tugas lain. npx prettier --check src/audio src/songs: "All matched files use Prettier code style!". grep -rlP '\x{2014}' src/audio src/songs: kosong. Ampersand hanya ada sebagai sintaks tipe irisan TypeScript (player.ts baris 17, index.ts baris 21), tidak ada di prosa. npx vite build: berhasil, PWA generateSW dengan 11 entri precache (104.97 KiB).
+- Ukuran terukur:
+  - Render penuh langkah-pertama (62,5 s audio) di Node v24.22.3, Apple M1 Pro, lewat prepare(): 6225 ms (render.test dan index.test dijalankan bersama, load average sekitar 6) dan 13786 ms (pengukuran lima lagu berurutan, load average 10,83).
+  - Render penuh di Node, pengukuran pertama dengan probe (sebelum umur not arpeggio dan hat dipendekkan): langkah-pertama 5185 ms, orbit-neon 11190 ms, planet-xylo 10453 ms, badai-listrik 10402 ms, hujan-meteor 12499 ms.
+  - Render penuh di Node, pengukuran kedua setelah perubahan dan saat mesin sibuk (load average 10,83): langkah-pertama 13786 ms, orbit-neon 12902 ms, planet-xylo 14117 ms, badai-listrik 17440 ms, hujan-meteor 19426 ms.
+  - Puncak sampel render penuh kelima lagu: 0,893. RMS kanal kiri: langkah-pertama 0,268, orbit-neon 0,279, planet-xylo 0,353, badai-listrik 0,314, hujan-meteor 0,342 (pengukuran pertama).
+  - Jumlah peristiwa analisis: langkah-pertama 950, orbit-neon 2109, planet-xylo 2490, badai-listrik 3241, hujan-meteor 3157.
+  - Durasi buffer: langkah-pertama 62,50 s, orbit-neon 112,33 s, planet-xylo 113,27 s, badai-listrik 115,00 s, hujan-meteor 111,30 s.
+  - Render potongan Reff 6 detik di Node: 328 sampai 669 ms per lagu.
+  - Rangkaian tes penuh: 61 berkas, 732 tes, 6,62 s.
 
 ## Keputusan dan tindakan yang menunggu pemilik proyek
 
