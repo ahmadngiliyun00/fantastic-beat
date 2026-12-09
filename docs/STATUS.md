@@ -1,6 +1,6 @@
 # Status proyek
 
-Terakhir diperbarui: 2026-12-10, commit T02 (perbaikan akhir dokumen dan ringkasan riset).
+Terakhir diperbarui: 2026-12-10, commit T03.
 
 Cara membaca: tabel di bawah adalah ringkasan per tugas. Bagian "Sudah", "Belum", dan "Kurang" merinci isinya. Setiap tugas memperbarui berkas ini di commit-nya sendiri.
 
@@ -10,7 +10,7 @@ Cara membaca: tabel di bawah adalah ringkasan per tugas. Bagian "Sudah", "Belum"
 | --- | --- | --- |
 | T01 | Inisialisasi repositori | Selesai |
 | T02 | Dokumentasi perencanaan | Selesai |
-| T03 | Kerangka proyek dan kontrak modul | Belum |
+| T03 | Kerangka proyek dan kontrak modul | Selesai |
 | T04 | Logika permainan inti | Belum |
 | T05 | Generator chart | Belum |
 | T06 | Mesin audio dan lima lagu orisinal | Belum |
@@ -35,7 +35,7 @@ Cara membaca: tabel di bawah adalah ringkasan per tugas. Bagian "Sudah", "Belum"
 
 ## Belum
 
-- Semua kode (T03 sampai T15).
+- Semua kode modul (T04 sampai T15).
 - Build Android dan iOS, rilis v0.1.0.
 
 ## Kurang (catatan dan utang)
@@ -44,6 +44,19 @@ Empat usulan kontrak dari tinjauan T02 sudah diterapkan di Lampiran A dan `src/c
 
 - Kuota penyimpanan browser dan perilaku penghapusan otomatis per platform belum diriset; T11 mencatat yang teramati.
 - Beberapa klaim belum terverifikasi dan ditandai di docs: kelayakan Premium Student sebagai pemilik aplikasi, lama berlakunya perubahan User Management, dan rujukan McFee dan Ellis (2014) di 06 bagian 4.7.
+
+### T03: Kerangka proyek dan kontrak modul
+
+- Sudah:
+  - Vite 8.4, TypeScript 6.0 strict, Preact 10.29, Three.js 0.187, Vitest 5.1, vite-plugin-pwa 2.0, Capacitor 9.1 beserta plugin, Playwright 1.65; semua dependensi T04 sampai T15 dipasang di sini.
+  - Kontrak `src/core/` (types, settings, services, render, errors) sama dengan Lampiran A, ditambah `migrateSettings`, RNG berbenih, hash SHA-1, palet lajur, utilitas waktu.
+  - Model sementara karakter dan gitar agar T08 bisa dikembangkan paralel (diganti di T09).
+  - CSP hanya disuntikkan saat build lewat plugin Vite; server dev di 127.0.0.1:5173.
+- Belum:
+  - -
+- Kurang (catatan dan utang):
+  - Halaman utama masih halaman sementara sampai T14.
+- Bukti: `npm run typecheck` lulus, 13 tes lulus (4 berkas), `npm run build` lulus dengan PWA, Prettier bersih.
 
 ## Keputusan dan tindakan yang menunggu pemilik proyek
 
