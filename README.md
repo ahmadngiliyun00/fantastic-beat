@@ -8,8 +8,7 @@ Status: tahap perencanaan. Progres terkini ada di [docs/STATUS.md](docs/STATUS.m
 
 - Lagu bawaan orisinal yang disintesis oleh kode game.
 - Lagu lokal dari perangkat: nada dibuat otomatis dari analisis audio.
-- Spotify (akun Premium): lagu diputar oleh Spotify, nada mengikuti ketukan lagu.
 
 ## Lisensi
 
-Kode berlisensi MIT, lihat [LICENSE](LICENSE).
+Kode berlisensi MIT, lihat [LICENSE](LICENSE). Logo pihak ketiga di `public/brand/` adalah merek dagang pemiliknya dan tidak termasuk lisensi MIT.

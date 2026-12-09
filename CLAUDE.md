@@ -40,6 +40,9 @@ npm run typecheck
 npm test
 npm run build
 grep -rlP '\x{2014}' . --exclude-dir=node_modules --exclude-dir=.git --exclude-dir=dist --exclude-dir=android --exclude-dir=ios
+grep -rn ' & ' --include='*.md' . --exclude-dir=node_modules --exclude-dir=.git --exclude-dir=dist --exclude-dir=android --exclude-dir=ios
 ```
+
+Perintah keempat mencari em dash di semua berkas. Perintah kelima mencari ampersand di prosa markdown. Ampersand di dalam blok kode (misalnya operator `&&`) boleh, jadi setiap temuan di blok kode diabaikan; temuan di prosa diganti "dan".
 
 Perintah lengkap beserta skrip build Android dan iOS dicatat di `docs/04-ARSITEKTUR.md` setelah kerangka proyek (T03) selesai.
