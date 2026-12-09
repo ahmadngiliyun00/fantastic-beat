@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Pratinjau karakter dan gitar (pengembangan)</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: #070b1a;
+        color: #eaf2ff;
+        font:
+          14px/1.4 system-ui,
+          sans-serif;
+      }
+      #stage {
+        position: fixed;
+        inset: 0;
+      }
+      #panel {
+        position: fixed;
+        left: 16px;
+        top: 16px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+      }
+      #panel button,
+      #panel select {
+        min-height: 40px;
+        padding: 0 12px;
+        border: 1px solid #5a6a91;
+        background: #10172e;
+        color: #eaf2ff;
+        font: inherit;
+      }
+      #panel button:focus-visible,
+      #panel select:focus-visible {
+        outline: 2px solid #2ee6c5;
+        outline-offset: 2px;
+      }
+      #labels {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 16px;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        text-align: center;
+        color: #a9b6d3;
+      }
+      #labels strong {
+        display: block;
+        color: #eaf2ff;
+        font-size: 16px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="stage"></div>
+    <div id="panel"></div>
+    <div id="labels"></div>
+    <script type="module" src="/src/render/dev/loadoutPreview.ts"></script>
+  </body>
+</html>

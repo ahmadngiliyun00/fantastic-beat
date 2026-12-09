@@ -1,6 +1,6 @@
 # Status proyek
 
-Terakhir diperbarui: 2026-12-10, commit T08.
+Terakhir diperbarui: 2026-12-10, commit T09.
 
 Cara membaca: tabel di bawah adalah ringkasan per tugas. Bagian "Sudah", "Belum", dan "Kurang" merinci isinya. Setiap tugas memperbarui berkas ini di commit-nya sendiri.
 
@@ -16,7 +16,7 @@ Cara membaca: tabel di bawah adalah ringkasan per tugas. Bagian "Sudah", "Belum"
 | T06 | Mesin audio dan lima lagu orisinal | Belum |
 | T07 | Analisis audio lagu lokal | Sebagian |
 | T08 | Renderer 3D panggung dan jalur nada | Sebagian |
-| T09 | Karakter, gitar, stat, dan skill | Belum |
+| T09 | Karakter, gitar, stat, dan skill | Sebagian |
 | T10 | Input keyboard, sentuh, gamepad | Belum |
 | T11 | Penyimpanan, simpan dan muat, rekor | Belum |
 | T12 | Integrasi Spotify | Belum |
@@ -204,6 +204,38 @@ Empat usulan kontrak dari tinjauan T02 sudah diterapkan di Lampiran A dan `src/c
   - Geometri GPU setelah 33 kali ganti scene, panggung, lajur, dan kualitas: 34, 32, 32 per putaran (stabil), tekstur 2
   - Posisi gerbang: 612 px di 390x844 dan 522 px di 1280x720; lebar jalur di gerbang 289 px dari 390 px (potret) dan 538 px dari 1280 px (lanskap)
   - Pengukuran FPS di perangkat nyata (iPhone 12, Android): belum diukur, untuk T16
+
+### T09: Karakter, gitar, stat, dan skill
+
+- Sudah:
+  - createLoadoutService() diekspor dari src/game/loadout.ts dengan tanda tangan Lampiran A: characters(), guitars(), modifiers(loadout). Data empat karakter dan empat gitar persis dari 02-DESAIN-GAME bagian 9.1 dan 9.2.
+  - Tes modifiers untuk 16 kombinasi (it.each di loadout.test.ts) lulus. Angka harapannya disalin dari tabel 7.1 dan 9.3: windowBonusMs = 2 x presisi, scoreMultiplier = 1 + 0,01 x daya, energyGainMultiplier = (1 + 0,05 x arus) x 1,2 untuk Volta (jadi 1,38/1,32/1,32/1,50), multiplierStep 8 untuk Zuzu, holdScoreMultiplier 1,25 untuk Nara, missLifeDrainMultiplier 0,75 untuk Bimo, dan skill sesuai karakter.
+  - Total stat tiap gitar 9 dan tiap stat di rentang 1 sampai 5, diuji di loadout.test.ts.
+  - Model tiap karakter di bawah 40 mesh dan 3.000 segitiga pada kualitas rendah. Diuji untuk 16 kombinasi karakter dan gitar di characters.test.ts; angka sebenarnya ada di measurements.
+  - createCharacterModel(id, quality) dan createGuitarModel(id, quality) menggantikan penuh versi sementara T03 dengan tanda tangan yang sama. Siluet berbeda diuji lewat nama bagian: visor dan ransel Nara, dua lensa kacamata dan minimal 3 pelat Bimo, tiga mata dan dua antena Zuzu, dua kumparan Volta. Kotak pembatas keempat karakter juga berbeda.
+  - Bentuk badan keempat gitar berbeda: tanda tangan ukuran dan jumlah verteks diuji. Aurora punya garis bercahaya dan Kuasar punya inti bercahaya. Bentuknya orisinal dan tidak meniru badan gitar bermerek.
+  - Animasi: update mengubah pose mengikuti beatPhase. Setiap react (kena, meleset, skill, tonggak, gagal) mengubah pose. Pose gagal bertahan sampai ada reaksi pulih. Masukan NaN atau dt besar tetap menghasilkan transformasi yang terhingga. Tangan kiri berada dekat leher gitar dan tangan kanan dekat badan gitar. Semua ini diuji.
+  - dispose membebaskan semua geometri karakter dan gitar yang terpasang (diuji).
+  - Halaman uji loadout-preview.html menampilkan keempat karakter dengan gitar berbeda, tombol reaksi, pilihan kualitas, dan tombol Tukar gitar. Tangkapan layar Playwright di server dev port 5182 sudah diperiksa: /private/tmp/claude-501/s/143500853930/scratchpad/t09shot/preview-rendah.png, preview-gagal.png, preview-potret.png, zoom-kiri.png, zoom-kanan.png. Konsol tanpa galat.
+- Belum:
+  - Pengaturan kurangi gerakan untuk animasi karakter belum ditangani di model, karena kontrak CharacterModel tidak punya parameter untuk itu. Renderer T08 bisa memanggil update dengan intensity 0 atau tidak memanggil react.
+- Kurang (catatan dan utang):
+  - HEAD worktree saat mulai adalah 63d96d8 'T07: Analisis audio lagu lokal', bukan commit T03 seperti yang diminta langkah 1. Rantainya T03 lalu T04, T05, dan T07; branch main di worktree utama juga menunjuk ke sana. Pekerjaan tetap dilanjutkan karena berkas T09 tidak beririsan dengan berkas T04, T05, atau T07. Patch format-patch hanya menyentuh berkas T09, jadi seharusnya bisa diterapkan bersih di atas T03 maupun T07. Integrator sebaiknya memastikan ini memang yang dimaksud.
+  - Warna gitar disalin di src/render/guitars.ts, bukan diimpor dari src/game/loadout.ts, supaya render tidak bergantung pada game. Bila warna GuitarInfo.colors berubah, kedua tempat harus diubah bersama.
+  - Teks karakter dan gitar (asal, bio, deskripsi skill) tinggal di src/game/loadout.ts karena bagian dari kontrak CharacterInfo dan GuitarInfo, bukan di src/ui/teks.ts seperti konvensi 04-ARSITEKTUR bagian 13. T14 mungkin perlu memutuskan apakah teks ini dipindah.
+  - Kontrak CharacterModel tidak punya opsi kurangi gerakan. Renderer T08 perlu meredam animasi karakter sendiri, misalnya dengan intensity 0.
+  - loadout-preview.html hanya halaman pengembangan dan tidak masuk input build Vite (sengaja). Ekspor tambahan di luar Lampiran A: modelStats (characters.ts) serta GLOW_FLAG, GUITAR_STRUM_POINT, GUITAR_FRET_POINT, disposeObjectTree, dan disposeGuitarModel (guitars.ts). Semuanya hanya utilitas dan tidak mengubah kontrak.
+  - Di kualitas sedang, Zuzu dengan gitar mana pun melewati 3.000 segitiga (3.188 sampai 3.628) dan di kualitas tinggi sampai 7.868. Anggaran 3.000 hanya ditetapkan untuk kualitas rendah, tetapi T08 perlu tahu angka ini untuk anggaran draw call dan FPS.
+  - Perut Zuzu yang hijau masih tampak sedikit bergerigi di tepi potongan bola low-poly. Ini kosmetik dan sebagian besar tertutup gitar.
+- Bukti: npx tsc --noEmit -p tsconfig.json: lulus tanpa galat. npx vitest run: 37 berkas tes lulus, 393 tes lulus (termasuk tes T03, T04, T05, T07). Tes milik T09 saja: 3 berkas, 68 tes lulus (loadout.test.ts, characters.test.ts, guitars.test.ts). npx prettier --check pada 8 berkas T09: "All matched files use Prettier code style!". grep -rlP '\x{2014}' pada berkas T09: kosong (exit 1). npx vite build: "built in 285ms", PWA generateSW precache 11 entri (104,97 KiB).
+- Ukuran terukur:
+  - Kualitas rendah, karakter dengan gitar (mesh/segitiga): Nara komet 21/732, petir 21/696, aurora 23/828, kuasar 22/756; Bimo komet 27/740, petir 27/704, aurora 29/836, kuasar 28/764; Zuzu komet 27/1472, petir 27/1436, aurora 29/1568, kuasar 28/1496; Volta komet 27/1020, petir 27/984, aurora 29/1116, kuasar 28/1044. Maksimum 29 mesh dan 1.568 segitiga (Zuzu dengan Aurora).
+  - Kualitas rendah, karakter tanpa gitar (mesh/segitiga): Nara 16/608, Bimo 22/616, Zuzu 22/1348, Volta 22/896.
+  - Gitar saja, kualitas rendah (mesh/segitiga): komet 5/124, petir 5/88, aurora 7/220, kuasar 6/148. Kualitas tinggi: komet 5/536, petir 5/128, aurora 7/1144, kuasar 6/196.
+  - Kualitas sedang, segitiga karakter dengan gitar: Nara 1344 sampai 1784, Bimo 1228 sampai 1668, Zuzu 3188 sampai 3628, Volta 1600 sampai 2040.
+  - Kualitas tinggi, segitiga karakter dengan gitar: Nara 2640 sampai 3656, Bimo 2222 sampai 3238, Zuzu 6852 sampai 7868, Volta 2496 sampai 3512.
+  - Tes: 393 tes lulus di 37 berkas (seluruh repo), 68 di antaranya milik T09 di 3 berkas. Durasi vitest sekitar 2,86 detik.
+  - vite build selesai dalam 285 ms, precache PWA 11 entri 104,97 KiB.
 
 ## Keputusan dan tindakan yang menunggu pemilik proyek
 
