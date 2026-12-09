@@ -1,6 +1,6 @@
 # Status proyek
 
-Terakhir diperbarui: 2026-12-10, commit T05.
+Terakhir diperbarui: 2026-12-10, commit T07.
 
 Cara membaca: tabel di bawah adalah ringkasan per tugas. Bagian "Sudah", "Belum", dan "Kurang" merinci isinya. Setiap tugas memperbarui berkas ini di commit-nya sendiri.
 
@@ -14,7 +14,7 @@ Cara membaca: tabel di bawah adalah ringkasan per tugas. Bagian "Sudah", "Belum"
 | T04 | Logika permainan inti | Selesai |
 | T05 | Generator chart | Sebagian |
 | T06 | Mesin audio dan lima lagu orisinal | Belum |
-| T07 | Analisis audio lagu lokal | Belum |
+| T07 | Analisis audio lagu lokal | Sebagian |
 | T08 | Renderer 3D panggung dan jalur nada | Belum |
 | T09 | Karakter, gitar, stat, dan skill | Belum |
 | T10 | Input keyboard, sentuh, gamepad | Belum |
@@ -124,6 +124,39 @@ Empat usulan kontrak dari tinjauan T02 sudah diterapkan di Lampiran A dan `src/c
   - Grid-ketuk, 100 BPM, 200 s: mudah 1.50, sedang 2.66, sulit 3.34, ahli 6.66. First note between 3.05 and 3.50 s.
   - Tempo sweep (5 lanes): all difficulties valid from 70 to 200 BPM. At 50-60 BPM, Ahli fails from every source and Sulit fails from komposisi.
   - vite build: built in 45 ms, PWA precache 11 entries (104.97 KiB).
+
+### T07: T07: Analisis audio lagu lokal
+
+- Sudah:
+  - 128 BPM click detected as 128 plus or minus 1 BPM: analyze.test.ts 'tempo terdeteksi 128 plus minus 1 BPM' passes (debug run: 128.003 BPM, one tempo point); the 44.1 kHz input through the pure resampler also passes
+  - Click onset F-measure of at least 0.95 within 50 ms: analyze.test.ts passes at 22.05 kHz and 44.1 kHz. Beats land within 30 ms of the clicks (82 beats for 82 clicks, beat offset between -7 and -5 ms before the lag correction)
+  - Sine bass note detected within 1 semitone: analyze.test.ts passes (at least 90 percent of 37 notes found within 50 ms and 1 semitone; all bass events are band 0, integer pitch, dur > 0.3 s). yin.test.ts: sines at MIDI 28 to 60 are within 0.25 semitone
+  - analyzePcm on 4 minutes of synthetic audio measured in Node and reported (see measurements); the test fails above 20 s
+  - Pure DSP in src/analysis/dsp: FFT, STFT, per-band flux, adaptive peak picking, tempo, dynamic-programming beats, downbeat, YIN, events, sections, energy, analyzePcm. All run in Node tests
+  - createAnalysisService with the exact Appendix A signature, Worker created via new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' }) only when analyze() is called. Tests with a fake worker check the transfer list [pcm.buffer], progress forwarding, ignoring other ids, worker terminate, and that a worker error or crash becomes AppError 'analisis-gagal' with an Indonesian message
+  - prepareAudio tested with node-web-audio-api: mono 22,050 Hz with the right downmix value (0.4). When the 22.05 kHz context is refused or missing, it falls back to a downmix at the original rate
+  - Silent audio and audio shorter than 5 s rejected with AppError 'analisis-gagal' (test)
+  - Drum pattern: kick, snare and hat recall at least 0.9 in their own layers, no bass events. Kick on beat 2 of each bar gives correct downbeats (tests)
+- Belum:
+  - The 'under 10 seconds in a desktop browser' target was not measured in a real browser, only in Node
+  - Not run on real songs or compared with mir_eval (docs/06 section 10.2)
+- Kurang (catatan dan utang):
+  - The brief and docs/06 disagree on layers: docs/06 section 4.2 says analysis v0.1 only writes the 'onset' layer with its band, while the brief and TUGAS ask for kick, snare, hat and bass layers. I followed the brief; docs/06 section 4.2 needs updating
+  - Rules I added beyond docs/06, which need writing into docs/06: (a) tempo, 3-lag autocorrelation sum, and the 2x tempo is chosen when its raw autocorrelation is at least 90 percent of the chosen one (otherwise a pure 180 or 200 BPM pulse falls to half tempo because of the perceptual weighting); (b) tempo per window is the mean of the intervals within 10 percent of the median, not the plain median, because the median locks to whole frames and breaks the 1 BPM tolerance; (c) the flux denominator per band has a floor of 5 percent of the strongest band's per-bin flux density; (d) the bass note must stay above half its peak RMS for at least 90 ms so the kick tail does not count as bass; (e) an onset weaker than 25 percent of the strongest one in its 25 ms group is treated as spill; (f) a noisy full-band onset becomes a snare, and only a tonal one becomes 'onset'
+  - The onset lag correction ONSET_LAG_SEC is +6 ms, measured from the median of the click test. docs/06 section 4.3 should record this
+  - trimWeakBeats follows docs/06 (30 percent of the median). The salvage test expected different behaviour, so its test data was changed to match the docs
+  - When a band-0 onset coincides with the start of a bass note (within 50 ms), it becomes bass, not kick, so a kick hit together with a bass note on the same beat is lost. This is a consequence of the rule in the brief
+  - beatsPerBar is fixed at 4 (docs/06 section 4.7). The downbeat assumption has not been tested on real songs
+  - No test runs worker.ts in a real browser. Only workerCore is tested in Node and the bundling was checked with a separate build. Real end-to-end use waits for T14 (UI) and T16 (Playwright)
+  - The salvage tests were written by the previous agent. I kept them and only changed the trimWeakBeats test data
+- Bukti: npx tsc --noEmit -p tsconfig.json: exit 0. npx vitest run: Test Files 20 passed (20), Tests 109 passed (109), including the T03 tests and 96 T07 tests. npx prettier --check src/analysis: All matched files use Prettier code style. grep -rlP '\x{2014}' src/analysis: empty (exit 1). npx vite build: built in 68ms, PWA generateSW OK. The app does not import src/analysis yet, so I ran a separate throwaway Vite lib build of src/analysis/index.ts (config in the scratchpad) to confirm the module Worker bundles as its own chunk: assets/worker-*.js 16.62 kB.
+- Ukuran terukur:
+  - analyzePcm on 4 minutes of synthetic audio (renderTestSong 124 BPM, 22.05 kHz) in Node v24.22.3, Apple M1 Pro: 1367 ms, 1430 ms and 1460 ms in three full suite runs; 1239, 1282 and 1304 ms in three separate runs
+  - analyzePcm on 4 minutes at 44.1 kHz input (including the pure resampler): 1913 ms, detected 123.99 BPM for a 124 BPM song
+  - Pure resampler, 4 minutes from 44.1 kHz to 22.05 kHz: 661 ms
+  - Onset lag on the 128 BPM click test before correction: median -5.9 ms, mean -6.3 ms (range -13.0 to -1.3 ms). Correction constant set to +6 ms
+  - Tempo on the 40 s 128 BPM click test: 128.003 BPM
+  - Analysis worker bundle (separate Vite lib build): worker chunk 16.62 kB, entry 2.65 kB (gzip 1.20 kB)
 
 ## Keputusan dan tindakan yang menunggu pemilik proyek
 
