@@ -1,6 +1,6 @@
 # Status proyek
 
-Terakhir diperbarui: 2026-12-10, commit T14.
+Terakhir diperbarui: 2026-12-10, commit T15.
 
 Cara membaca: tabel di bawah adalah ringkasan per tugas. Bagian "Sudah", "Belum", dan "Kurang" merinci isinya. Setiap tugas memperbarui berkas ini di commit-nya sendiri.
 
@@ -22,7 +22,7 @@ Cara membaca: tabel di bawah adalah ringkasan per tugas. Bagian "Sudah", "Belum"
 | T12 | Integrasi Spotify | Sebagian |
 | T13 | Aplikasi Android, iOS, dan PWA | Sebagian |
 | T14 | Antarmuka, HUD, dan pengendali permainan | Sebagian |
-| T15 | Tutorial animasi | Belum |
+| T15 | Tutorial animasi | Sebagian |
 | T16 | Pengujian menyeluruh dan perbaikan | Belum |
 | T17 | CI/CD dan panduan instal | Belum |
 | T18 | Rilis v0.1.0 | Belum |
@@ -445,6 +445,44 @@ Empat usulan kontrak dari tinjauan T02 sudah diterapkan di Lampiran A dan `src/c
   - Bundel JS entri setelah gzip: 242,94 kB (anggaran 600 kB).
   - Persiapan Orbit Neon sampai layar Permainan di Chromium dengan GPU perangkat lunak: sekitar 9 detik (bukan angka perangkat nyata).
   - FPS dan kontras akhir di perangkat nyata: belum diukur.
+
+### T15: Tutorial animasi
+
+- Sudah:
+  - Tutorial bisa diselesaikan dengan keyboard: Playwright 1280x720 dari Peringatan sampai langkah 6 hanya memakai Tab, Enter, Escape, dan D F J K
+  - Tutorial bisa diselesaikan dengan sentuh: Playwright 390x844 dengan kejadian sentuh CDP, termasuk menahan nada hold dan mengetuk bola energi
+  - Bisa dilewati: tombol Lewati tutorial tampil di tiap keadaan dengan konfirmasi dari docs/03; tes layar memastikan tutorialDone tersimpan dan kembali ke menu
+  - Ditawarkan pada pembukaan pertama: uji Playwright membuat profil baru lalu masuk lewat tombol Mulai tutorial
+  - Penanda selesai: storage.loadProfile() mengembalikan tutorialDone true setelah langkah 6 pada kedua uji Playwright
+  - Demonstrasi otomatis: bot memanggil session.press tepat waktu, keycap menyala (keyboard dan gamepad) atau tangan bayangan (sentuh)
+  - Latihan tanpa gagal: sesi memakai tutorial true dan noFail true; bila syarat belum terpenuhi ditawarkan Ulangi langkah
+  - Kembali, Ulangi langkah, jeda, status memuat dengan progres, status galat dengan Coba lagi, dan status tanpa WebGL tersedia dan diuji
+  - Teks petunjuk enam langkah dan konfirmasi lewati persis dari docs/03, semua teks pemain di src/ui/teks/tutorial.ts
+  - Main Orbit Neon membuka Detail lagu dengan Mudah terpilih dan tombol Kembali berlabel Pustaka
+  - Pemeriksaan antislop terbatas pada layar ini: tidak ada gulir horizontal di 390 px, tombol di langkah 6 setinggi 48 sampai 56 px dengan kursor pointer, cincin fokus terlihat, dialog bisa ditutup dengan Escape
+  - Hanya berkas milik T15 yang diubah, ditambah impor dan penghapusan komponen sementara di src/ui/App.tsx
+- Belum:
+  - Gerak kamera terbang pada langkah 1: renderer tidak menyediakannya, jadi langkah 1 menampilkan kristal yang mendekat di jalur biasa
+  - Belum diuji di perangkat Android atau iOS nyata, belum diuji dengan gamepad fisik, dan suara belum didengarkan langsung
+  - Mode kurangi gerakan dan efek kilat mati tidak diuji tersendiri di Playwright; pengaturannya diteruskan App ke renderer seperti permainan biasa, dan transisi keycap dimatikan lewat CSS
+  - Delivery Gate antislop penuh tidak dijalankan sebagai laporan per butir (dijadwalkan di T16)
+- Kurang (catatan dan utang):
+  - Renderer (T08) perlu opsi gerak kamera pengenalan agar langkah 1 sesuai docs/02
+  - Gamepad di menu: pollGamepads hanya dipanggil GameController saat bermain (dan kini oleh tutorial sendiri), jadi layar menu lain kemungkinan tidak bisa dinavigasi dengan gamepad. Perlu pemantau di App (T14 atau T16)
+  - Tombol Lewati, ke menu di ProfilBaru (T14) tidak menandai tutorialDone, berbeda dari docs/02. Dampaknya kecil karena tawaran hanya muncul sekali setelah profil dibuat
+  - Teks tambahan yang tidak ada di docs/03 dan perlu disetujui: Tutorial, Langkah n dari 6, Kembali, Ulangi langkah, Lanjut, Lanjutkan, Dijeda, Ketuk lajur di bawah garis gerbang., Tekan X untuk memakai skill., Ketuk bola energi saat penuh., Kena n dari 8, tiga pesan belum lulus, teks memuat, Batal, Coba lagi, dan tiga pesan galat
+  - Syarat lulus tidak ditentukan docs dan dipilih di sini: langkah 3 minimal 6 dari 8 kena, langkah 4 minimal satu hold sampai ekor, langkah 5 skill terpakai
+  - Lanjut ke langkah berikutnya memakai tombol (berfokus otomatis), bukan pindah otomatis
+  - Saat pemain sedang menekan, tombol Kembali dan Ulangi langkah disembunyikan karena bagian bawah layar adalah zona sentuh lajur; keduanya muncul lewat Jeda
+  - Tombol Lewati tutorial berada di kanan atas kotak petunjuk, bukan di sudut layar, karena sudut itu dipakai skor HUD
+- Bukti: npx tsc --noEmit: lulus. npx vitest run: 97 berkas, 1220 tes lulus (termasuk 83 tes tutorial di 5 berkas dan tes T03). Prettier --check pada berkas T15: bersih. Pencarian em dash pada berkas T15: kosong. npx vite build: berhasil, precache PWA 34 entri (1240,95 KiB). Playwright pada commit ini: tutorial selesai sampai langkah 6 dengan keyboard saja di 1280x720 dan dengan sentuh di 390x844, konsol tanpa galat dan peringatan. Perbaikan kecil terakhir (bola skill setelah langkah selesai, teks persen dipindah, satu ekspor tak terpakai dihapus) diverifikasi dengan tsc, vitest, dan build, tidak dengan Playwright ulang.
+- Ukuran terukur:
+  - Dari menekan Mulai tutorial sampai langkah 1 tampil: 3975 sampai 4541 ms (empat kali jalan, Chromium tanpa tampilan di Mac pengembangan, server dev; bukan angka perangkat nyata)
+  - Bundel JS entri setelah gzip: 272,43 kB tanpa tutorial menjadi 279,04 kB dengan tutorial (diukur sebelum perbaikan teks terakhir tidak ada bedanya pada angka build akhir yang dicatat)
+  - CSS entri setelah gzip: 20,13 kB
+  - Seluruh tes: 1220 lulus di 97 berkas, sekitar 6,6 detik
+  - Lebar gulir dokumen: 390 px pada viewport 390 dan 1280 px pada viewport 1280
+  - Ukuran tombol di langkah 6: 48 sampai 56 px tingginya, lebar terkecil 99 px
 
 ## Keputusan dan tindakan yang menunggu pemilik proyek
 

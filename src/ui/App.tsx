@@ -8,7 +8,7 @@ import { arah, current, stack, triggerBack, type ScreenId } from '../app/router'
 import { resolveReducedMotion, settings, systemPrefersReducedMotion } from '../app/state';
 import type { Services } from '../core/services';
 import { isAppError } from '../core/errors';
-import { ToastWadah, LayarSementara } from './components';
+import { ToastWadah } from './components';
 import { Hasil } from './screens/Hasil';
 import { Judul } from './screens/Judul';
 import { Peringatan } from './screens/Peringatan';
@@ -25,12 +25,8 @@ import { Kalibrasi } from './screens/pengaturan/Kalibrasi';
 import { Pengaturan } from './screens/pengaturan/Pengaturan';
 import { PersiapanKetukan } from './screens/pengaturan/PersiapanKetukan';
 import { SpotifyHubungkan } from './screens/pengaturan/SpotifyHubungkan';
+import { Tutorial } from './screens/tutorial/Tutorial';
 import { TEKS_JUDUL } from './teks';
-
-function Tutorial() {
-  // Tutorial dikerjakan T15; sampai itu layar ini hanya menampilkan judul.
-  return <LayarSementara judulKey="tutorial" />;
-}
 
 /** Semua ScreenId dari docs/03. Layar milik B2 dan B3 masih sementara. */
 const LAYAR: Record<ScreenId, ComponentType> = {
