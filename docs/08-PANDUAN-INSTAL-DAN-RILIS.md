@@ -17,21 +17,17 @@ Rilis ada di [github.com/ahmadngiliyun00/fantastic-beat/releases](https://github
 
 ## 2. Versi web
 
+Pemilik proyek memilih mengunggah versi web ke hosting sendiri (keputusan 10 Desember 2026), bukan GitHub Pages.
+
 ### 2.1 Membuka di browser
 
-Alamat versi web mengikuti pola bawaan GitHub Pages untuk situs proyek, `https://<pemilik>.github.io/<repositori>` ([GitHub Docs: About GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/about-github-pages)):
-
-```text
-https://ahmadngiliyun00.github.io/fantastic-beat/
-```
-
-Ketuk layar judul sekali agar audio terbuka. Browser HP tidak mengizinkan suara sebelum ada sentuhan pertama.
+Buka alamat tempat kamu mengunggah web, lalu ketuk layar judul sekali agar audio terbuka. Browser HP tidak mengizinkan suara sebelum ada sentuhan pertama. Alamatnya harus HTTPS, karena service worker dan login Spotify mensyaratkannya.
 
 ### 2.2 Tambahkan ke Layar Utama di iPhone
 
 Langkah ini mengikuti Panduan Pengguna iPhone, halaman "Turn a website into an app in Safari on iPhone" ([support.apple.com](https://support.apple.com/en-us/guide/iphone/iphea86e5236/ios)):
 
-1. Buka alamat di atas dengan Safari.
+1. Buka alamat web game dengan Safari.
 2. Ketuk tombol menu, lalu Bagikan (Share). Pada tata letak tab Bawah atau Atas, tombolnya langsung terlihat.
 3. Gulir daftar pilihan, ketuk Tambahkan ke Layar Utama (Add to Home Screen). Bila tidak ada, gulir ke paling bawah, ketuk Edit Tindakan (Edit Actions), lalu tambahkan.
 4. Nyalakan Buka sebagai App Web (Open as Web App), lalu ketuk Tambah (Add).
@@ -40,14 +36,13 @@ Label berbahasa Indonesia di atas adalah terjemahan bebas; label persis di iOS b
 
 Dibuka dari ikon layar utama, game tampil tanpa bilah Safari. Web memakai service worker dari vite-plugin-pwa agar lagu bawaan dan lagu lokal tetap bisa dimainkan tanpa jaringan setelah pembukaan pertama. Perilaku ini diuji di T16.
 
-### 2.3 Menerbitkan versi web (pemilik repo)
+### 2.3 Mengunggah ke hosting sendiri (pemilik repo)
 
-Situs dibangun dan diterbitkan oleh workflow GitHub Actions (dibuat di T17). Pengaturan sekali di GitHub, sesuai [GitHub Docs: Configuring a publishing source](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site):
+1. Unduh `FantasticBeat-v<versi>-web.zip` dari halaman Releases, atau bangun sendiri dengan `npm run build` (hasil di `dist/`).
+2. Buat subdomain, misalnya di panel hosting yang sudah dipakai untuk situs lain, lalu aktifkan HTTPS.
+3. Ekstrak isi zip ke akar subdomain itu, sehingga `index.html` berada di akar.
 
-1. Buka repositori, lalu Settings, lalu Pages.
-2. Di "Build and deployment", pada "Source", pilih GitHub Actions.
-
-Karena situs berada di subfolder `/fantastic-beat/`, build web untuk Pages memakai `npm run build:pages` (base `/fantastic-beat/`). Build untuk Capacitor memakai `npm run build` (base `/`).
+Zip rilis dibangun untuk akar domain. Bila game ditaruh di subfolder, misalnya `https://contoh.id/beat/`, bangun ulang dengan `FB_BASE=/beat/ npm run build`.
 
 ## 3. Memasang APK di Android
 
@@ -198,7 +193,7 @@ Akibat praktisnya: Spotify bisa menonaktifkan Client ID aplikasi kapan saja. Bil
 3. Isi Redirect URI berikut. Spotify mewajibkan HTTPS, kecuali alamat loopback dengan IP eksplisit dan port; `localhost` ditolak; aplikasi mobile boleh memakai skema khusus ([Spotify: Redirect URIs](https://developer.spotify.com/personal/documentation/web-api/concepts/redirect_uri)).
 
    ```text
-   https://ahmadngiliyun00.github.io/fantastic-beat/
+   https://<alamat-web-kamu>/
    http://127.0.0.1:5173/
    fantasticbeat://spotify-callback
    ```
@@ -260,7 +255,6 @@ Daftar ini sama dengan [04-ARSITEKTUR.md](04-ARSITEKTUR.md) bagian 12.
 | --- | --- |
 | `npm run dev` | server pengembangan di `http://127.0.0.1:5173` (Spotify menolak `localhost`) |
 | `npm run build` | build web ke `dist/` dengan base `/`, untuk Capacitor |
-| `npm run build:pages` | build web ke `dist/` dengan base `/fantastic-beat/` (`vite build --base /fantastic-beat/`), untuk GitHub Pages dan zip web rilis |
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm test` | Vitest sekali jalan |
 | `npm run format` | Prettier |
@@ -429,8 +423,8 @@ npx cap sync
 # IPA tanpa tanda tangan: jalankan perintah di bagian 7.6 sekarang,
 # selagi dist/ dan proyek iOS masih hasil build Capacitor
 
-# zip web: build ulang dengan base /fantastic-beat/
-npm run build:pages
+# zip web: build untuk akar domain
+npm run build
 mkdir -p build
 rm -f build/FantasticBeat-v0.1.0-web.zip
 (cd dist && zip -qr ../build/FantasticBeat-v0.1.0-web.zip .)

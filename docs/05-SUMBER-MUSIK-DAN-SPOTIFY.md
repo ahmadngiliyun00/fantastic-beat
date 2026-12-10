@@ -143,7 +143,7 @@ Aturan Spotify ([Redirect URIs](https://developer.spotify.com/personal/documenta
 
 | Lingkungan | Redirect URI yang didaftarkan | Catatan |
 | --- | --- | --- |
-| Web GitHub Pages | `https://ahmadngiliyun00.github.io/fantastic-beat/` | dengan garis miring di akhir |
+| Web hosting sendiri | `https://<alamat-web-kamu>/` | alamat persis tempat web diunggah, dengan garis miring di akhir |
 | Pengembangan | `http://127.0.0.1:5173/` | buka aplikasi di `http://127.0.0.1:5173`, bukan `localhost` |
 | Android dan iOS | `fantasticbeat://spotify-callback` | skema `fantasticbeat` hanya dipakai aplikasi ini |
 

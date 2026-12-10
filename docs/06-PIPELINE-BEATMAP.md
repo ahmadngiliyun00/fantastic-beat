@@ -649,7 +649,7 @@ Essentia.js berlisensi AGPL-3.0. Halaman lisensi Essentia menyebut pustakanya te
 Dua pasal AGPL-3.0 relevan ([GNU AGPL versi 3](https://www.gnu.org/licenses/agpl-3.0.html)):
 
 - Pasal 5(c) berbunyi "You must license the entire work, as a whole, under this License to anyone who comes into possession of a copy." Bila Essentia.js dibundel ke build web, APK, atau aplikasi iOS, karya gabungan yang dibagikan harus berlisensi AGPL-3.0 secara keseluruhan. Berkas kode Fantastic Beat sendiri tetap boleh berlabel MIT, tetapi rilisnya tidak lagi bisa disebut berlisensi MIT saja.
-- Pasal 13 mewajibkan versi yang dimodifikasi menawarkan kode sumber lengkapnya kepada semua pengguna yang memakainya lewat jaringan. Ini relevan untuk versi web di GitHub Pages.
+- Pasal 13 mewajibkan versi yang dimodifikasi menawarkan kode sumber lengkapnya kepada semua pengguna yang memakainya lewat jaringan. Ini relevan untuk versi web yang diunggah ke hosting.
 
 Repo Fantastic Beat memang publik, jadi menyediakan kode sumber bukan beban besar. Masalahnya ada pada label lisensi, pada rilis APK dan iOS yang harus membawa ketentuan AGPL, pada model berlisensi CC BY-NC-SA, dan pada rilis terakhir Essentia.js yang terbit Juni 2021. Karena itu v0.1 tidak memakai Essentia.js. Bila suatu saat diperlukan, pilihannya adalah memindahkan seluruh proyek ke AGPL-3.0 atau memperoleh lisensi komersial dari Music Technology Group, Universitat Pompeu Fabra. Rangkuman ini disusun dari teks lisensi dan bukan nasihat hukum.
 

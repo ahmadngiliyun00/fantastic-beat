@@ -2,7 +2,7 @@ import { defineConfig, type Plugin } from 'vite';
 import preact from '@preact/preset-vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
-// GitHub Pages menyajikan proyek di /fantastic-beat/ (npm run build:pages).
+// Hosting di subfolder memakai FB_BASE, contoh FB_BASE=/beat/ npm run build.
 // Build untuk Capacitor dan server pengembangan memakai akar '/'.
 const base = process.env.FB_BASE ?? '/';
 

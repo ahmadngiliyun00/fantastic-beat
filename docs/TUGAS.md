@@ -129,7 +129,7 @@ T04 sampai T13 dikerjakan paralel di worktree terpisah karena berkasnya tidak tu
 ## T17: CI/CD dan panduan instal
 
 - Berkas: `.github/workflows/*`, `docs/08-PANDUAN-INSTAL-DAN-RILIS.md`.
-- Isi: workflow uji dan build tiap push, deploy web ke GitHub Pages, panduan pasang APK, pasang di iPhone lewat Xcode, dan pengaturan Spotify Developer.
+- Isi: workflow uji dan build tiap push (tanpa deploy web; web diunggah pemilik ke hostingnya sendiri), panduan pasang APK, pasang di iPhone lewat Xcode, dan pengaturan Spotify Developer.
 - Selesai bila: workflow lulus validasi sintaks dan panduan sudah dicoba langkah demi langkah di mesin ini.
 
 ## T18: Rilis v0.1.0

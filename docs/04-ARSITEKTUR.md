@@ -206,7 +206,6 @@ Semua angka di atas adalah target. Hasil ukur nyata dicatat di STATUS.md; angka 
 | --- | --- |
 | `npm run dev` | server pengembangan di `http://127.0.0.1:5173` (Spotify menolak `localhost`) |
 | `npm run build` | build web ke `dist/` dengan base `/`, untuk Capacitor |
-| `npm run build:pages` | build web ke `dist/` dengan base `/fantastic-beat/` (`vite build --base /fantastic-beat/`), untuk GitHub Pages dan zip web rilis |
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm test` | Vitest sekali jalan |
 | `npm run format` | Prettier |

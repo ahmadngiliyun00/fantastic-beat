@@ -1,6 +1,6 @@
 # Status proyek
 
-Terakhir diperbarui: 2026-12-10, commit T16.
+Terakhir diperbarui: 2026-12-10, commit T17.
 
 Cara membaca: tabel di bawah adalah ringkasan per tugas. Bagian "Sudah", "Belum", dan "Kurang" merinci isinya. Setiap tugas memperbarui berkas ini di commit-nya sendiri.
 
@@ -24,7 +24,7 @@ Cara membaca: tabel di bawah adalah ringkasan per tugas. Bagian "Sudah", "Belum"
 | T14 | Antarmuka, HUD, dan pengendali permainan | Sebagian |
 | T15 | Tutorial animasi | Sebagian |
 | T16 | Pengujian menyeluruh dan perbaikan | Sebagian |
-| T17 | CI/CD dan panduan instal | Belum |
+| T17 | CI/CD dan panduan instal | Selesai |
 | T18 | Rilis v0.1.0 | Belum |
 
 ## Sudah
@@ -35,7 +35,7 @@ Cara membaca: tabel di bawah adalah ringkasan per tugas. Bagian "Sudah", "Belum"
 
 ## Belum
 
-- CI, panduan instal final, dan rilis (T17 dan T18).
+- Rilis v0.1.0 (T18).
 - Build Android dan iOS, rilis v0.1.0.
 
 ## Kurang (catatan dan utang)
@@ -505,8 +505,20 @@ Empat usulan kontrak dari tinjauan T02 sudah diterapkan di Lampiran A dan `src/c
   - Bundel JS entri setelah gzip: 279,9 kB (anggaran 600 kB).
   - APK debug: sekitar 7,3 MB.
 
+### T17: CI dan panduan instal
+
+- Sudah:
+  - Workflow `.github/workflows/ci.yml`: typecheck, tes, build web, dan APK debug sebagai artefak di setiap push ke main dan pull request.
+  - Panduan instal diperbarui untuk versi web di hosting sendiri (tanpa GitHub Pages, keputusan pemilik 10 Desember 2026).
+  - Perintah build APK, iOS simulator, dan pemasangan ke iPhone sudah dicoba di mesin pemilik.
+- Belum:
+  - -
+- Kurang (catatan dan utang):
+  - Alamat subdomain web belum ditentukan; redirect URI Spotify diisi setelah alamatnya ada.
+
 ## Keputusan dan tindakan yang menunggu pemilik proyek
 
+- Menentukan alamat web (misalnya subdomain di ngiliyun.my.id), mengunggah zip web dari rilis, lalu menambahkan alamat itu sebagai redirect URI di dasbor Spotify.
 - Membuat aplikasi di Spotify Developer Dashboard dan mengisi Client ID (langkahnya di 08-PANDUAN-INSTAL-DAN-RILIS.md). Tanpa Client ID, tab Spotify menampilkan petunjuk pengaturan.
 - Mendaftarkan email Spotify teman-teman di dashboard (User Management, tier Personal, paling banyak lima akun).
 - Memastikan Premium Student memenuhi syarat pemilik aplikasi Spotify. Dokumentasi Spotify yang dibaca belum menyatakannya; T12 mencatat respons nyata dengan akun Ahmad.

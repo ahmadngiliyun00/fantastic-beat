@@ -50,7 +50,7 @@ Setiap fitur baru diuji terhadap lima pilar ini. Fitur yang melanggar salah satu
 | Layar | Lima belas layar dari peringatan fotosensitif sampai Tentang, HUD potret dan lanskap | [03-LAYAR-DAN-ALUR.md](03-LAYAR-DAN-ALUR.md) |
 | Aksesibilitas | Peringatan fotosensitif, pembatas kilatan, simbol lajur untuk buta warna, kurangi gerakan, kalibrasi offset | [02-DESAIN-GAME.md](02-DESAIN-GAME.md) bagian 17 |
 | Data | Rekor, profil, pengaturan, simpanan, ekspor dan impor cadangan, hapus semua data, semuanya di perangkat | [04-ARSITEKTUR.md](04-ARSITEKTUR.md) bagian 7 |
-| Platform | Web di GitHub Pages (bisa dipasang ke layar utama dan main tanpa jaringan untuk lagu bawaan dan lokal), APK Android, aplikasi iOS lewat Xcode, IPA tanpa tanda tangan | [08-PANDUAN-INSTAL-DAN-RILIS.md](08-PANDUAN-INSTAL-DAN-RILIS.md) |
+| Platform | Web di hosting milik pemilik (bisa dipasang ke layar utama dan main tanpa jaringan untuk lagu bawaan dan lokal), APK Android, aplikasi iOS lewat Xcode, IPA tanpa tanda tangan | [08-PANDUAN-INSTAL-DAN-RILIS.md](08-PANDUAN-INSTAL-DAN-RILIS.md) |
 
 ### 4.2 Yang tidak masuk
 
@@ -86,7 +86,7 @@ v0.1.0 dianggap berhasil bila semua kriteria di bawah lulus. Hasil ukurnya dicat
 | K9 | Kilatan area besar paling banyak 3 per detik, dan opsi kurangi gerakan mematikan denyut kamera serta kilat. | Rekam layar Hujan Meteor (150 BPM) di panggung Badai Listrik, hitung kilatan per detik. | T08 |
 | K10 | APK rilis bertanda tangan terpasang dan berjalan di emulator Android. | Pasang lewat langkah di [08-PANDUAN-INSTAL-DAN-RILIS.md](08-PANDUAN-INSTAL-DAN-RILIS.md) bagian 3. Bila ada HP Android fisik di Indonesia, hasil pemasangannya juga dicatat karena aturan verifikasi developer sudah berlaku (bagian 6.3). | T17, T18 |
 | K11 | Build iOS berjalan di simulator dan terpasang di iPhone 12 lewat Xcode dengan Apple ID gratis. | Ikuti [08-PANDUAN-INSTAL-DAN-RILIS.md](08-PANDUAN-INSTAL-DAN-RILIS.md) bagian 4. | T13, T18 |
-| K12 | Versi web terbuka di GitHub Pages, bisa dipasang ke layar utama, dan lagu bawaan bisa dimainkan tanpa jaringan setelah dibuka sekali. | Buka di Safari iPhone dan Chrome Android, matikan jaringan, mainkan Orbit Neon. | T13, T17 |
+| K12 | Versi web terbuka di hosting pemilik, bisa dipasang ke layar utama, dan lagu bawaan bisa dimainkan tanpa jaringan setelah dibuka sekali. | Buka di Safari iPhone dan Chrome Android, matikan jaringan, mainkan Orbit Neon. | T13, T17 |
 | K13 | `npm run typecheck`, `npm test`, dan `npm run build` lulus, dan cakupan baris logika permainan inti minimal 90%. | CI di GitHub Actions dan laporan cakupan Vitest. | T04, T16, T17 |
 | K14 | Tidak ada em dash atau ampersand di prosa docs, komentar, dan teks UI. | Perintah pemeriksaan di `CLAUDE.md`. | semua |
 
@@ -122,7 +122,7 @@ Akibatnya, teman yang tidak didaftarkan, teman tanpa Premium, dan semua pemain b
 
 | Platform | Batasan | Sumber |
 | --- | --- | --- |
-| Semua | Tidak ada server di v0.1. Web dihosting statis di GitHub Pages, aplikasi native membungkus build web yang sama dengan Capacitor 9. | [04-ARSITEKTUR.md](04-ARSITEKTUR.md) bagian 1 |
+| Semua | Tidak ada server di v0.1. Web dihosting statis di hosting pemilik, aplikasi native membungkus build web yang sama dengan Capacitor 9. | [04-ARSITEKTUR.md](04-ARSITEKTUR.md) bagian 1 |
 | Android | Minimal Android 8.0 (API 26), batas minimum template Capacitor 9. | [08-PANDUAN-INSTAL-DAN-RILIS.md](08-PANDUAN-INSTAL-DAN-RILIS.md) bagian 3 |
 | Android di Indonesia | Verifikasi developer berlaku sejak 30 September 2026 untuk perangkat bersertifikat Android 8 ke atas. Dokumen resmi tidak seragam soal cakupannya untuk APK yang dipasang langsung. Pemasangan lewat ADB tetap bisa. | [Developer verification](https://developer.android.com/developer-verification), [08-PANDUAN-INSTAL-DAN-RILIS.md](08-PANDUAN-INSTAL-DAN-RILIS.md) bagian 3.1 |
 | iOS | Target minimum iOS 16 (Capacitor 9). Dengan Apple ID gratis, profil pemasangan kedaluwarsa 7 hari, paling banyak 3 perangkat dan 3 aplikasi per perangkat. | [Capacitor: Environment setup](https://capacitorjs.com/docs/getting-started/environment-setup), [Compare memberships](https://developer.apple.com/support/compare-memberships/) |
