@@ -1,0 +1,531 @@
+/* Kerangka layar dan layar milik B1: Peringatan, Judul, Persiapan, Jeda, Gagal, Hasil. */
+.aplikasi {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.panggung {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: var(--malam);
+}
+
+.lapisan-layar {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: block;
+  pointer-events: none;
+}
+
+.lapisan-layar > * {
+  pointer-events: auto;
+}
+
+.layar {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ruang-4);
+  padding: calc(var(--tepi) + var(--inset-atas)) calc(var(--tepi) + var(--inset-kanan))
+    calc(var(--tepi) + var(--inset-bawah)) calc(var(--tepi) + var(--inset-kiri));
+  overflow-x: hidden;
+  overflow-y: auto;
+  animation: layar-masuk var(--gerak-layar) var(--kurva);
+}
+
+[data-arah='mundur'] > .layar {
+  animation-name: layar-masuk-mundur;
+}
+
+.layar-polos {
+  background: var(--malam);
+}
+
+@keyframes layar-masuk {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+}
+
+@keyframes layar-masuk-mundur {
+  from {
+    opacity: 0;
+    transform: translateX(-16px);
+  }
+}
+
+@keyframes layar-pudar {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Kurangi gerakan: pudar 120 ms tanpa geser (DESIGN.md, Kurangi gerakan). */
+html[data-gerak='kurang'] .layar,
+html[data-gerak='kurang'] [data-arah='mundur'] > .layar {
+  animation: layar-pudar 120ms linear !important;
+}
+
+/* Bilah atas layar menu: panel supaya judul tidak menempel langsung di panggung 3D. */
+.layar-bilah {
+  --p: var(--potong-panel);
+  display: flex;
+  align-items: center;
+  gap: var(--ruang-3);
+  flex: none;
+  min-height: 64px;
+  padding: var(--ruang-2) var(--ruang-4);
+  background: var(--hud);
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--p)) 0,
+    100% var(--p),
+    100% 100%,
+    var(--p) 100%,
+    0 calc(100% - var(--p))
+  );
+}
+
+.layar-tajuk {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--huruf-subjudul);
+  overflow-wrap: anywhere;
+}
+
+.layar-aksi {
+  display: flex;
+  gap: var(--ruang-2);
+}
+
+.layar-isi {
+  flex: 1;
+  width: 100%;
+  margin-inline: auto;
+  min-height: 0;
+}
+
+/* ───────── Peringatan ───────── */
+.layar-peringatan {
+  align-items: center;
+}
+
+.peringatan-isi {
+  width: min(640px, 100%);
+  margin: auto;
+}
+
+.peringatan-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ruang-4);
+}
+
+.peringatan-judul {
+  font-size: var(--huruf-judul);
+}
+
+.peringatan-aksi {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ruang-3);
+  padding-top: var(--ruang-2);
+}
+
+/* ───────── Judul ───────── */
+.layar-judul {
+  padding: 0;
+  animation: none;
+}
+
+.judul-tombol {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  padding: var(--ruang-4);
+}
+
+.judul-bungkus {
+  --p: calc(var(--potong-panel) + 2px);
+  display: inline-flex;
+  max-width: 100%;
+  padding: var(--cincin);
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--p)) 0,
+    100% var(--p),
+    100% 100%,
+    var(--p) 100%,
+    0 calc(100% - var(--p))
+  );
+}
+
+.judul-tombol:focus-visible {
+  outline: none;
+}
+
+.judul-tombol:focus-visible .judul-bungkus {
+  background: var(--toska);
+}
+
+.judul-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ruang-5);
+  min-width: min(340px, 100%);
+  padding: var(--ruang-6) var(--ruang-7);
+  text-align: center;
+  background: var(--hud);
+}
+
+.judul-wordmark {
+  font-family: var(--huruf-judul-font);
+  font-weight: 700;
+  font-size: clamp(32px, 8vw, 52px);
+  line-height: 1.1;
+}
+
+.judul-petunjuk {
+  font-weight: 600;
+}
+
+.judul-galat {
+  max-width: 36ch;
+  color: var(--koral);
+}
+
+.judul-versi {
+  position: absolute;
+  right: calc(var(--ruang-4) + var(--inset-kanan));
+  bottom: calc(var(--ruang-4) + var(--inset-bawah));
+  padding: var(--ruang-1) var(--ruang-3);
+  background: var(--hud);
+  color: var(--teks-kedua);
+  font-size: var(--huruf-kecil);
+}
+
+/* ───────── Persiapan ───────── */
+.layar-persiapan {
+  align-items: center;
+  justify-content: center;
+}
+
+.persiapan-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ruang-4);
+  width: min(480px, 100%);
+}
+
+.persiapan-judul {
+  font-size: var(--huruf-subjudul);
+}
+
+.tahap-daftar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ruang-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tahap {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ruang-3);
+  min-height: 32px;
+  color: var(--teks-kedua);
+}
+
+.tahap-isi {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ruang-2);
+  flex: 1;
+  min-width: 0;
+  padding-top: 4px;
+}
+
+.tahap-tanda {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex: none;
+}
+
+.tahap-berjalan,
+.tahap-selesai {
+  color: var(--teks);
+}
+
+.tahap-berjalan .tahap-tanda {
+  color: var(--toska);
+}
+
+.tahap-gagal {
+  color: var(--koral);
+}
+
+.persiapan-galat {
+  display: flex;
+  gap: var(--ruang-2);
+  color: var(--koral);
+}
+
+.persiapan-aksi {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ruang-3);
+  justify-content: flex-end;
+}
+
+/* ───────── Menu jeda dan Panggung padam ───────── */
+.jeda-tirai {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(var(--ruang-4) + var(--inset-atas)) calc(var(--ruang-4) + var(--inset-kanan))
+    calc(var(--ruang-4) + var(--inset-bawah)) calc(var(--ruang-4) + var(--inset-kiri));
+  background: var(--tirai);
+  pointer-events: auto;
+  animation: dialog-masuk 160ms var(--kurva);
+}
+
+.jeda-bayangan {
+  display: flex;
+  max-height: 100%;
+  width: min(420px, 100%);
+  filter: drop-shadow(0 8px 24px rgb(0 0 0 / 50%));
+}
+
+.jeda-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ruang-4);
+  width: 100%;
+  max-height: 100%;
+  overflow-y: auto;
+}
+
+.jeda-lanskap {
+  width: min(760px, 100%);
+}
+
+/* Dialog di atas menu jeda menggantikannya, supaya tirai tidak bertumpuk dua kali. */
+.jeda-tersembunyi {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.jeda-bayangan:has(.jeda-lanskap) {
+  width: min(760px, 100%);
+}
+
+.jeda-kepala {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--ruang-1) var(--ruang-4);
+}
+
+.jeda-judul {
+  font-size: var(--huruf-judul);
+}
+
+.jeda-pesan {
+  color: var(--koral);
+}
+
+.jeda-badan {
+  display: grid;
+  gap: var(--ruang-4);
+}
+
+.jeda-lanskap .jeda-badan {
+  grid-template-columns: 1fr 1fr;
+  align-items: start;
+  gap: var(--ruang-5);
+}
+
+.jeda-menu,
+.jeda-samping,
+.jeda-cepat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ruang-3);
+}
+
+.jeda-cepat-judul {
+  font-size: var(--huruf-subjudul);
+}
+
+.slot-daftar {
+  gap: var(--ruang-3);
+}
+
+.slot-tombol {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  min-height: 56px;
+  padding: var(--ruang-2) var(--ruang-3);
+  background: var(--malam);
+  border: 2px solid var(--garis-tegas);
+  text-align: left;
+}
+
+.slot-tombol:hover {
+  background: color-mix(in srgb, var(--malam) 80%, var(--teks) 20%);
+}
+
+.slot-nama {
+  font-weight: 600;
+}
+
+.slot-isi {
+  font-size: var(--huruf-kecil);
+  overflow-wrap: anywhere;
+}
+
+/* ───────── Hasil ───────── */
+.layar-hasil {
+  align-items: center;
+  justify-content: center;
+}
+
+.hasil-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ruang-4);
+  width: min(560px, 100%);
+  max-height: 100%;
+  overflow-y: auto;
+}
+
+.hasil-lanskap .hasil-panel {
+  width: min(880px, 100%);
+}
+
+.hasil-baris {
+  font-size: var(--huruf-subjudul);
+  overflow-wrap: anywhere;
+}
+
+.hasil-badan {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ruang-4);
+}
+
+.hasil-lanskap .hasil-badan {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--ruang-6);
+}
+
+.hasil-peringkat {
+  display: grid;
+  place-items: center;
+  min-width: 140px;
+  font-family: var(--huruf-judul-font);
+  font-weight: 700;
+  font-size: calc(var(--huruf-raksasa) * 2);
+  line-height: 1;
+}
+
+.hasil-gagal {
+  font-size: var(--huruf-raksasa);
+}
+
+.hasil-rincian {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ruang-2);
+  width: 100%;
+}
+
+.hasil-skor-baris {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--ruang-2) var(--ruang-4);
+}
+
+.hasil-skor {
+  font-family: var(--huruf-judul-font);
+  font-weight: 700;
+  font-size: var(--huruf-judul);
+}
+
+.hasil-rekor {
+  color: var(--emas);
+  font-weight: 700;
+}
+
+.hasil-label {
+  font-weight: 700;
+}
+
+.hasil-hitungan {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ruang-1) var(--ruang-5);
+  margin: 0;
+}
+
+.hasil-hitung {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--ruang-3);
+}
+
+.hasil-hitung dt,
+.hasil-hitung dd {
+  margin: 0;
+}
+
+.hasil-aksi {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--ruang-3);
+}
+
+@media (max-width: 479px) {
+  .hasil-aksi,
+  .persiapan-aksi {
+    flex-direction: column-reverse;
+  }
+
+  .hasil-aksi .tombol,
+  .persiapan-aksi .tombol {
+    display: flex;
+    width: calc(100% + 6px);
+  }
+}
+
+@media (max-height: 560px) {
+  .judul-panel {
+    flex-direction: row;
+    padding: var(--ruang-4) var(--ruang-6);
+  }
+}

@@ -1,0 +1,643 @@
+/* Layar Pengaturan, Kalibrasi, Spotify, dan Persiapan ketukan. Memakai token dari tokens.css.
+   Tata letak dipilih dari rasio layar: potret satu kolom, lanskap dua kolom (docs/03). */
+
+.pg-layar .layar-isi {
+  display: flex;
+  flex-direction: column;
+}
+
+.pg-badan {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ruang-4);
+  width: 100%;
+  min-width: 0;
+}
+
+/* ───────── Navigasi kategori ───────── */
+.pg-nav-daftar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ruang-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pg-nav-item {
+  --p: var(--potong-tombol);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ruang-3);
+  width: 100%;
+  min-height: 56px;
+  padding: var(--ruang-2) var(--ruang-4);
+  background: var(--hud);
+  font-weight: 600;
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--p)) 0,
+    100% var(--p),
+    100% 100%,
+    var(--p) 100%,
+    0 calc(100% - var(--p))
+  );
+}
+
+.pg-nav-item:hover {
+  background: color-mix(in srgb, var(--lambung) 80%, var(--teks) 20%);
+}
+
+.pg-nav-item:focus-visible {
+  clip-path: none;
+  outline-offset: -3px;
+}
+
+.pg-nav-item[aria-current='page'] {
+  color: var(--toska);
+  background: color-mix(in srgb, var(--lambung) 84%, var(--toska) 16%);
+  font-weight: 700;
+}
+
+.pg-nav-panah {
+  display: flex;
+  color: var(--teks-kedua);
+}
+
+.pg-nav-panah .ikon {
+  transform: rotate(180deg);
+}
+
+.pg-lanskap {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: var(--ruang-5);
+  align-items: start;
+}
+
+.pg-lanskap .pg-nav {
+  position: sticky;
+  top: var(--ruang-2);
+}
+
+.pg-lanskap .pg-nav-panah {
+  display: none;
+}
+
+.pg-isi {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ruang-4);
+  min-width: 0;
+}
+
+/* ───────── Seksi dan baris ───────── */
+.pg-seksi {
+  display: block;
+}
+
+.pg-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ruang-4);
+}
+
+.pg-seksi-judul {
+  font-size: var(--huruf-subjudul);
+}
+
+.pg-seksi-isi {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ruang-4);
+}
+
+.pg-seksi-isi > * + * {
+  padding-top: var(--ruang-4);
+  border-top: 1px solid var(--garis);
+}
+
+.pg-seksi-isi > .pg-ket {
+  padding-top: 0;
+  border-top: 0;
+  margin-top: calc(var(--ruang-2) * -1);
+}
+
+.pg-baris {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ruang-3);
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.pg-baris > .slider-kotak,
+.pg-baris > .sakelar-baris {
+  align-self: stretch;
+}
+
+.pg-kelompok {
+  align-items: stretch;
+}
+
+.pg-kelompok .segmen {
+  width: 100%;
+}
+
+.pg-label {
+  font-weight: 600;
+}
+
+.pg-ket {
+  color: var(--teks-kedua);
+  font-size: var(--huruf-kecil);
+}
+
+.pg-galat {
+  color: var(--koral);
+  font-size: var(--huruf-kecil);
+}
+
+.pg-galat-kotak {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--ruang-3);
+}
+
+.pg-status-akun {
+  color: var(--teks);
+}
+
+/* ───────── Daftar tombol (Kontrol) ───────── */
+.pg-daftar-tombol {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: var(--ruang-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pg-seksi-isi > .pg-daftar-tombol {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.pg-tombol-baris {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--ruang-3);
+  width: 100%;
+  min-height: 52px;
+  padding: var(--ruang-2) var(--ruang-3);
+  background: var(--malam);
+  border: 1px solid var(--garis-tegas);
+}
+
+.pg-tombol-baris:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--malam) 80%, var(--teks) 20%);
+}
+
+.pg-tombol-baris:active:not(:disabled) {
+  background: color-mix(in srgb, var(--malam) 65%, var(--teks) 35%);
+}
+
+.pg-tombol-baris:disabled {
+  color: var(--teks-kedua);
+  border-color: var(--garis);
+  opacity: 0.7;
+}
+
+.pg-tombol-baris:focus-visible {
+  outline-offset: -3px;
+}
+
+.pg-simbol {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+}
+
+.pg-tombol-kunci {
+  min-width: 64px;
+  padding: var(--ruang-1) var(--ruang-3);
+  border: 1px solid var(--garis-tegas);
+  background: var(--lambung);
+  color: var(--teks);
+  font-family: var(--huruf-isi-font);
+  font-size: var(--huruf-kecil);
+  font-weight: 600;
+  text-align: center;
+}
+
+.pg-tangkap {
+  font-size: 20px;
+  font-family: var(--huruf-judul-font);
+}
+
+/* ───────── Pratinjau lajur dan kristal ───────── */
+.pg-pratinjau {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ruang-3);
+  margin: 0;
+  padding: var(--ruang-2) 0 0;
+  list-style: none;
+  border-top: 0;
+}
+
+.pg-kristal {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 50px;
+  background: var(--warna-lajur);
+  color: var(--malam);
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+
+/* ───────── Kalibrasi ───────── */
+.pg-kalibrasi {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ruang-4);
+  width: 100%;
+}
+
+.pg-langkah {
+  color: var(--teks-kedua);
+  white-space: nowrap;
+}
+
+.pg-judul-isi {
+  font-size: var(--huruf-subjudul);
+}
+
+.pg-hasil {
+  font-family: var(--huruf-judul-font);
+  font-size: var(--huruf-subjudul);
+  font-weight: 700;
+  color: var(--toska);
+}
+
+.pg-angka-kalibrasi {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ruang-1);
+}
+
+.pg-aksi {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--ruang-3);
+}
+
+/* Tombol utama layar Sambungkan tetap terlihat walau catatan risiko panjang. */
+.pg-aksi-akhir {
+  --p: var(--potong-panel);
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  padding: var(--ruang-3) var(--ruang-4);
+  background: var(--hud);
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--p)) 0,
+    100% var(--p),
+    100% 100%,
+    var(--p) 100%,
+    0 calc(100% - var(--p))
+  );
+}
+
+.pg-area-ketuk {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ruang-2);
+  width: 100%;
+  min-height: 220px;
+  padding: var(--ruang-4);
+  background: color-mix(in srgb, var(--malam) 70%, var(--toska) 8%);
+  border: 2px solid var(--toska);
+  color: var(--teks);
+  text-align: center;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.pg-area-ketuk:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--malam) 60%, var(--toska) 16%);
+}
+
+.pg-area-ketuk:active:not(:disabled) {
+  background: color-mix(in srgb, var(--malam) 45%, var(--toska) 30%);
+}
+
+.pg-area-ketuk:disabled {
+  border-color: var(--garis-tegas);
+  background: var(--lambung);
+  color: var(--teks-kedua);
+}
+
+.pg-area-ketuk:focus-visible {
+  outline-offset: 3px;
+}
+
+.pg-area-ketuk-label {
+  font-family: var(--huruf-judul-font);
+  font-size: var(--huruf-judul);
+  font-weight: 700;
+}
+
+.pg-area-ketuk-ket {
+  font-size: var(--huruf-kecil);
+}
+
+/* Jalur pratinjau langkah 2: satu lajur, kristal turun ke gerbang. */
+.pg-jalur {
+  display: flex;
+  justify-content: center;
+}
+
+.pg-jalur-lajur {
+  position: relative;
+  width: 120px;
+  height: 260px;
+  overflow: hidden;
+  background: var(--malam);
+  border-inline: 2px solid var(--garis);
+}
+
+.pg-kristal-jalur {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  margin-left: -22px;
+  margin-top: -25px;
+  will-change: transform;
+}
+
+.pg-gerbang {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 6px;
+  margin-top: -3px;
+  background: var(--warna-lajur);
+  opacity: 0.55;
+}
+
+.pg-gerbang-nyala {
+  opacity: 1;
+  box-shadow: 0 0 14px var(--warna-lajur);
+}
+
+/* ───────── Persiapan ketukan ───────── */
+.pg-ketukan-kepala {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--ruang-2) var(--ruang-3);
+}
+
+.pg-ringkas {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+
+.pg-ketukan-kolom {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ruang-4);
+}
+
+.pg-ketukan-kiri,
+.pg-ketukan-kanan {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ruang-3);
+  min-width: 0;
+}
+
+.pg-ketukan-kiri > .pg-kelompok,
+.pg-ketukan-kiri > .tombol {
+  align-self: stretch;
+}
+
+.pg-angka-ketukan {
+  padding: var(--ruang-3);
+  background: var(--malam);
+  border: 1px solid var(--garis);
+}
+
+.pg-angka-daftar {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--ruang-3);
+  margin: 0 0 var(--ruang-2);
+}
+
+.pg-angka-daftar dt {
+  color: var(--teks-kedua);
+  font-size: var(--huruf-kecil);
+}
+
+.pg-angka-daftar dd {
+  margin: 0;
+  font-family: var(--huruf-judul-font);
+  font-size: var(--huruf-subjudul);
+  font-weight: 700;
+}
+
+.pg-cara-lain {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ruang-3);
+}
+
+.pg-cara-daftar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ruang-4) var(--ruang-3);
+}
+
+.pg-kerja {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ruang-2);
+}
+
+/* ───────── Akun, risiko, dan data ───────── */
+.pg-risiko .pg-seksi-isi > p {
+  max-width: 68ch;
+}
+
+.pg-centang {
+  display: flex;
+  align-items: center;
+  gap: var(--ruang-3);
+  min-height: var(--sentuh);
+}
+
+.pg-centang input {
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  flex: none;
+  accent-color: var(--toska);
+}
+
+.pg-segera {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pg-seksi-isi > .pg-segera {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.pg-segera-baris {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ruang-3);
+  min-height: var(--sentuh);
+  color: var(--teks-kedua);
+  cursor: not-allowed;
+}
+
+.pg-segera-label {
+  font-size: var(--huruf-kecil);
+}
+
+.pg-ringkasan {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ruang-1);
+}
+
+/* ───────── Dialog perangkat Spotify ───────── */
+.pg-perangkat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ruang-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pg-perangkat-baris {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ruang-1);
+  width: 100%;
+  min-height: 56px;
+  padding: var(--ruang-2) var(--ruang-3);
+  background: var(--malam);
+  border: 1px solid var(--garis-tegas);
+}
+
+.pg-perangkat-baris:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--malam) 80%, var(--teks) 20%);
+}
+
+.pg-perangkat-baris[aria-pressed='true'] {
+  border-color: var(--toska);
+  background: color-mix(in srgb, var(--malam) 86%, var(--toska) 14%);
+}
+
+.pg-perangkat-baris:disabled {
+  color: var(--teks-kedua);
+  border-color: var(--garis);
+  opacity: 0.7;
+}
+
+.pg-perangkat-baris:focus-visible {
+  outline-offset: -3px;
+}
+
+.pg-perangkat-nama {
+  font-weight: 600;
+}
+
+.pg-perangkat-ket {
+  color: var(--teks-kedua);
+  font-size: var(--huruf-kecil);
+}
+
+/* ───────── Ponsel potret: ukuran dan susunan lebih rapat ───────── */
+@media (max-width: 479px) {
+  .pg-panel,
+  .pg-ketukan-kiri,
+  .pg-ketukan-kanan,
+  .pg-cara-lain,
+  .pg-kalibrasi {
+    padding: var(--ruang-4);
+  }
+
+  .pg-aksi {
+    flex-direction: column-reverse;
+  }
+
+  .pg-aksi .tombol {
+    display: flex;
+    width: calc(100% + 6px);
+  }
+
+  .pg-area-ketuk {
+    min-height: 180px;
+  }
+
+  .pg-angka-daftar dd {
+    font-size: 20px;
+  }
+}
+
+/* Lanskap lebar: statistik di kiri, area ketuk di kanan (docs/03 bagian 13). */
+@media (min-aspect-ratio: 1/1) and (min-width: 720px) {
+  .pg-ketukan-kolom {
+    flex-direction: row;
+    align-items: stretch;
+  }
+
+  .pg-ketukan-kiri,
+  .pg-ketukan-kanan {
+    flex: 1 1 0;
+  }
+
+  .pg-ketukan-kanan .pg-area-ketuk {
+    flex: 1;
+  }
+}
+
+/* Lanskap pendek (HP diputar): area ketuk dan jalur tidak boleh memakan seluruh tinggi layar. */
+@media (max-height: 560px) {
+  .pg-area-ketuk {
+    min-height: 120px;
+  }
+
+  .pg-jalur-lajur {
+    height: 180px;
+  }
+}
+
+/* Tautan di dalam dialog tetap bisa dikenai jari: area ketuk minimal 44 px. */
+.pg-tautan {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--sentuh);
+}

@@ -1,0 +1,846 @@
+/* Gaya layar menu: Profil baru, Menu utama, Pustaka, Detail lagu, Karakter dan Gitar, Muat permainan,
+   dan Tentang. Memakai token dan komponen bersama; berkas ini hanya menambah bentuk khusus layar menu. */
+
+/* ───────── Dasar bersama ───────── */
+.detail-label {
+  font-family: var(--huruf-isi-font);
+  font-size: var(--huruf-kecil);
+  font-weight: 700;
+  color: var(--teks-kedua);
+  margin: 0 0 var(--ruang-1);
+}
+
+.dialog-galat,
+.simpanan-galat {
+  display: flex;
+  gap: var(--ruang-2);
+  align-items: flex-start;
+  color: var(--koral);
+}
+
+.dialog-isian {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ruang-4);
+}
+
+.dialog-progres {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ruang-2);
+}
+
+.tab-isi {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ruang-4);
+}
+
+.tab-aksi {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.tab-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ruang-4);
+  min-width: 0;
+}
+
+.pustaka {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ruang-3);
+  padding-bottom: var(--ruang-5);
+}
+
+/* Di bawah 400 px empat tab tidak muat satu baris: kisi 2 x 2 supaya label tidak terpotong. */
+@media (max-width: 399px) {
+  .pustaka > .tab-daftar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--ruang-1) var(--ruang-2);
+    overflow: visible;
+  }
+
+  /* Label Segera hadir turun ke baris sendiri supaya nama tab tidak terpotong. */
+  .pustaka > .tab-daftar .tab {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 0;
+  }
+}
+
+/* ───────── Profil baru ───────── */
+.layar-profil {
+  align-items: center;
+  justify-content: center;
+}
+
+.profil-panel {
+  width: min(480px, 100%);
+  background: var(--hud);
+}
+
+.profil-isi {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ruang-4);
+}
+
+.profil-judul {
+  font-size: var(--huruf-judul);
+}
+
+.profil-aksi {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ruang-3);
+  padding-top: var(--ruang-2);
+}
+
+/* ───────── Menu utama ───────── */
+.layar-menu-utama {
+  --lebar-kolom: 360px;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ruang-5);
+}
+
+.menu-kepala,
+.menu-kolom {
+  width: min(var(--lebar-kolom), 100%);
+}
+
+.menu-kepala {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ruang-1);
+  padding: var(--ruang-3) var(--ruang-4);
+  background: var(--hud);
+  clip-path: polygon(
+    0 0,
+    calc(100% - 14px) 0,
+    100% 14px,
+    100% 100%,
+    14px 100%,
+    0 calc(100% - 14px)
+  );
+}
+
+.menu-sapaan {
+  font-size: var(--huruf-judul);
+  overflow-wrap: anywhere;
+}
+
+.menu-ringkasan {
+  font-size: var(--huruf-kecil);
+}
+
+.menu-kolom {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--ruang-3);
+  padding: var(--ruang-4);
+  background: var(--hud);
+  clip-path: polygon(
+    0 0,
+    calc(100% - 14px) 0,
+    100% 14px,
+    100% 100%,
+    14px 100%,
+    0 calc(100% - 14px)
+  );
+}
+
+.menu-kolom .logo-kristal {
+  align-self: center;
+  margin-bottom: var(--ruang-1);
+}
+
+/* Lanskap: kolom menu di kiri, sisanya panggung (docs/03 bagian 4). */
+@media (min-aspect-ratio: 1/1) {
+  .layar-menu-utama {
+    align-items: flex-start;
+    justify-content: center;
+    gap: var(--ruang-3);
+  }
+
+  .menu-kolom .logo-kristal {
+    display: none;
+  }
+}
+
+@media (min-aspect-ratio: 1/1) and (max-height: 640px) {
+  .menu-kolom {
+    gap: var(--ruang-2);
+    padding: var(--ruang-3);
+  }
+}
+
+/* ───────── Baris lagu ───────── */
+.daftar-lagu {
+  gap: var(--ruang-1);
+}
+
+.baris-lagu {
+  --p: 14px;
+  --po: 16px;
+  margin: 0 calc(var(--cincin) * -1);
+  padding: var(--cincin);
+  list-style: none;
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--po)) 0,
+    100% var(--po),
+    100% 100%,
+    var(--po) 100%,
+    0 calc(100% - var(--po))
+  );
+}
+
+.baris-lagu:has(.baris-lagu-tombol:focus-visible) {
+  background: var(--toska);
+}
+
+.baris-lagu-isi {
+  display: flex;
+  align-items: stretch;
+  background: var(--lambung);
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--p)) 0,
+    100% var(--p),
+    100% 100%,
+    var(--p) 100%,
+    0 calc(100% - var(--p))
+  );
+}
+
+.baris-lagu-tombol {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--ruang-3);
+  min-width: 0;
+  min-height: 64px;
+  padding: var(--ruang-3) var(--ruang-4);
+  text-align: left;
+}
+
+.baris-lagu-tombol:focus-visible {
+  outline: none;
+}
+
+.baris-lagu-tombol:hover:not([aria-disabled='true']) {
+  background: color-mix(in srgb, var(--lambung) 85%, var(--teks) 15%);
+}
+
+.baris-lagu-tombol:active:not([aria-disabled='true']) {
+  background: color-mix(in srgb, var(--lambung) 70%, var(--teks) 30%);
+}
+
+.baris-teks {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.baris-judul {
+  font-family: var(--huruf-judul-font);
+  font-weight: 600;
+  font-size: 18px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.baris-meta,
+.baris-keterangan {
+  font-size: var(--huruf-kecil);
+  color: var(--teks-kedua);
+  overflow-wrap: anywhere;
+}
+
+.baris-keterangan {
+  color: var(--emas);
+}
+
+.baris-peringkat {
+  flex: none;
+  min-width: 36px;
+  text-align: right;
+  font-family: var(--huruf-judul-font);
+  font-weight: 700;
+  font-size: 22px;
+}
+
+.baris-tanda {
+  flex: none;
+  padding: 2px var(--ruang-2);
+  border: 1px solid var(--toska);
+  color: var(--toska);
+  font-size: var(--huruf-kecil);
+  font-weight: 600;
+}
+
+.baris-sampul {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  /* Sampul Spotify satu-satunya bentuk dengan sudut membulat: 4 px di HP (docs/05 bagian 2.20). */
+  border-radius: 4px;
+  object-fit: contain;
+  background: var(--garis);
+}
+
+.baris-lagu-redup .baris-judul {
+  color: var(--teks-kedua);
+}
+
+.baris-lagu-redup .baris-sampul {
+  filter: grayscale(1);
+}
+
+.baris-aksi {
+  display: flex;
+  align-items: center;
+  padding-right: var(--ruang-2);
+}
+
+.muat-lagi {
+  display: flex;
+  justify-content: center;
+  padding: var(--ruang-3);
+}
+
+/* ───────── Tab Spotify ───────── */
+.spotify-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--ruang-4);
+  background: var(--hud);
+}
+
+.spotify-akun {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ruang-2) var(--ruang-4);
+  padding: var(--ruang-2) var(--ruang-4);
+  background: var(--hud);
+}
+
+.spotify-nama {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.logo-spotify {
+  display: block;
+  width: 70px;
+  height: 21px;
+}
+
+.logo-spotify-teks {
+  font-weight: 700;
+}
+
+.playlist-kepala {
+  display: flex;
+  align-items: center;
+  gap: var(--ruang-3);
+}
+
+.playlist-nama {
+  font-size: var(--huruf-subjudul);
+  overflow-wrap: anywhere;
+}
+
+/* ───────── Detail lagu ───────── */
+.layar-detail {
+  overflow: hidden;
+}
+
+.layar-detail .layar-isi {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ruang-3);
+  overflow: hidden;
+}
+
+.detail {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--ruang-3);
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: var(--cincin);
+  margin: calc(var(--cincin) * -1);
+}
+
+.detail-kolom {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: var(--ruang-5);
+  padding: var(--ruang-4);
+  background: var(--hud);
+  clip-path: polygon(
+    0 0,
+    calc(100% - 14px) 0,
+    100% 14px,
+    100% 100%,
+    14px 100%,
+    0 calc(100% - 14px)
+  );
+}
+
+.detail-bagian {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ruang-2);
+}
+
+.detail-baris {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ruang-2) var(--ruang-4);
+}
+
+.detail-spotify {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ruang-4);
+  padding: var(--ruang-3);
+  background: color-mix(in srgb, var(--lambung) 70%, var(--malam) 30%);
+}
+
+.detail-aksi {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--ruang-3);
+  padding: var(--ruang-3) var(--ruang-4);
+  background: var(--hud);
+  clip-path: polygon(
+    0 0,
+    calc(100% - 14px) 0,
+    100% 14px,
+    100% 100%,
+    14px 100%,
+    0 calc(100% - 14px)
+  );
+}
+
+@media (max-width: 479px) {
+  .detail-aksi {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .detail-aksi .tombol {
+    display: flex;
+    width: calc(100% + 6px);
+  }
+}
+
+@media (min-aspect-ratio: 1/1) and (min-width: 720px) {
+  .detail {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-content: start;
+    gap: var(--ruang-4);
+  }
+}
+
+.atribusi-detail {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ruang-4);
+}
+
+.atribusi-detail-tautan {
+  flex: none;
+  display: block;
+}
+
+.atribusi-detail-sampul {
+  display: block;
+  width: 96px;
+  height: 96px;
+  object-fit: contain;
+  border-radius: 4px;
+  background: var(--garis);
+}
+
+@media (max-width: 479px) {
+  .atribusi-detail-sampul {
+    width: 72px;
+    height: 72px;
+  }
+}
+
+@media (min-width: 720px) {
+  .atribusi-detail-sampul {
+    border-radius: 8px;
+  }
+}
+
+.atribusi-detail-teks {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--ruang-2);
+  min-width: 0;
+}
+
+.atribusi-detail-buka {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--sentuh);
+  font-weight: 600;
+}
+
+.latihan-isi {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ruang-4);
+}
+
+.latihan-bidang {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ruang-2);
+}
+
+.latihan-label {
+  font-weight: 600;
+}
+
+.pilih {
+  --p: var(--potong-isian);
+  width: 100%;
+  min-height: var(--sentuh);
+  padding: 0 var(--ruang-3);
+  background: var(--malam);
+  color: var(--teks);
+  border: 2px solid var(--garis-tegas);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--p)), calc(100% - var(--p)) 100%, 0 100%);
+}
+
+.pilih:focus-visible {
+  outline-offset: -2px;
+  clip-path: none;
+}
+
+/* ───────── Dialog perangkat ───────── */
+.perangkat-isi {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ruang-2);
+}
+
+.perangkat-baris {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 56px;
+  padding: var(--ruang-2) var(--ruang-3);
+  background: var(--malam);
+  border: 2px solid var(--garis-tegas);
+  text-align: left;
+}
+
+.perangkat-baris[aria-pressed='true'] {
+  border-color: var(--toska);
+}
+
+.perangkat-baris:hover:not([aria-disabled='true']) {
+  background: color-mix(in srgb, var(--malam) 80%, var(--teks) 20%);
+}
+
+.perangkat-nama {
+  font-weight: 600;
+}
+
+.perangkat-ket {
+  color: var(--teks-kedua);
+}
+
+.perangkat-redup .perangkat-nama {
+  color: var(--teks-kedua);
+}
+
+/* ───────── Karakter dan Gitar ───────── */
+.layar-loadout {
+  overflow: hidden;
+}
+
+.layar-loadout .layar-isi {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  max-width: none;
+}
+
+.loadout {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--ruang-3);
+  min-height: 0;
+}
+
+.loadout-pratinjau {
+  flex: 0 0 30dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 140px;
+  /* Transparan: panggung 3D di belakang adalah pratinjaunya. */
+  pointer-events: none;
+}
+
+.loadout-pratinjau-galat {
+  padding: var(--ruang-3) var(--ruang-4);
+  background: var(--hud);
+  color: var(--teks);
+}
+
+.loadout-panel {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--ruang-4);
+  min-height: 0;
+  padding: var(--ruang-4);
+  background: var(--hud);
+}
+
+.loadout-isi {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--ruang-4);
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--cincin);
+  margin: calc(var(--cincin) * -1);
+}
+
+.loadout-detail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ruang-2);
+}
+
+.loadout-nama {
+  font-size: var(--huruf-subjudul);
+}
+
+.loadout-skill {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ruang-1);
+  margin: var(--ruang-2) 0 0;
+}
+
+.loadout-skill dd {
+  display: flex;
+  flex-direction: column;
+  margin: 0 0 var(--ruang-3);
+}
+
+.loadout-stat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ruang-2);
+}
+
+.loadout-stat-ket {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ruang-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.loadout-aksi {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: var(--ruang-2);
+}
+
+.loadout-dipakai {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--sentuh);
+  font-weight: 700;
+  color: var(--toska);
+}
+
+.bar-stat {
+  display: flex;
+  align-items: center;
+  gap: var(--ruang-3);
+}
+
+.bar-stat-label {
+  width: 72px;
+  font-weight: 600;
+}
+
+.bar-stat-pip {
+  display: flex;
+  gap: var(--ruang-1);
+}
+
+.pip polygon {
+  fill: none;
+  stroke: var(--garis-tegas);
+  stroke-width: 2;
+  stroke-linejoin: miter;
+}
+
+.pip-isi polygon {
+  fill: var(--toska);
+  stroke: var(--toska);
+}
+
+/* Lanskap: daftar dan detail di kiri, pratinjau 3D di kanan (docs/03 bagian 10). */
+@media (min-aspect-ratio: 1/1) {
+  .loadout {
+    flex-direction: row-reverse;
+    align-items: stretch;
+  }
+
+  .loadout-pratinjau {
+    flex: 1;
+    min-height: 0;
+  }
+
+  .loadout-panel {
+    flex: 0 0 min(420px, 48%);
+  }
+}
+
+/* ───────── Muat permainan ───────── */
+.daftar-simpanan {
+  gap: var(--ruang-3);
+  padding-bottom: var(--ruang-5);
+}
+
+.simpanan {
+  --p: 14px;
+  list-style: none;
+  background: var(--hud);
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--p)) 0,
+    100% var(--p),
+    100% 100%,
+    var(--p) 100%,
+    0 calc(100% - var(--p))
+  );
+}
+
+.simpanan-isi {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ruang-3) var(--ruang-4);
+  padding: var(--ruang-4);
+}
+
+.simpanan-teks {
+  display: flex;
+  flex: 1 1 240px;
+  flex-direction: column;
+  gap: var(--ruang-1);
+  min-width: 0;
+}
+
+.simpanan-slot {
+  font-size: var(--huruf-subjudul);
+}
+
+.simpanan-judul {
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+
+.simpanan-aksi {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ruang-3);
+}
+
+@media (max-width: 479px) {
+  .simpanan-aksi {
+    width: 100%;
+  }
+
+  .simpanan-aksi .tombol {
+    flex: 1;
+  }
+}
+
+/* ───────── Tentang ───────── */
+.tentang-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ruang-4);
+  background: var(--hud);
+  margin-bottom: var(--ruang-5);
+}
+
+.tentang-judul {
+  font-size: var(--huruf-judul);
+  overflow-wrap: anywhere;
+}
+
+.tentang-bagian {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--ruang-2);
+}
+
+.tentang-pustaka {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: var(--ruang-1) var(--ruang-4);
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tentang-pustaka li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--ruang-3);
+}
+
+.tentang-aksi {
+  display: flex;
+  padding-top: var(--ruang-2);
+}

@@ -1,31 +1,64 @@
 import { render } from 'preact';
+import '@fontsource/chakra-petch/600.css';
 import '@fontsource/chakra-petch/700.css';
 import '@fontsource-variable/plus-jakarta-sans';
+import './ui/styles/index.css';
+import { createGameController } from './app/GameController';
+import { createServices, handleSpotifyRedirect } from './app/services';
+import { reset } from './app/router';
+import {
+  bindStorage,
+  hookRequest,
+  kembaliDariSpotify,
+  peringatanSudahDibaca,
+  profile,
+  profileLoaded,
+  showToast,
+} from './app/state';
+import { parseStartHook } from './app/startHook';
+import { pesanGalat, TEKS_UMUM } from './ui/teks';
+import { App } from './ui/App';
 
-// Halaman sementara dari T03. Layar game dibangun di T14.
-function Kerangka() {
-  return (
-    <main
-      style={{
-        minHeight: '100dvh',
-        display: 'grid',
-        placeItems: 'center',
-        padding: '24px',
-        background: '#070B1A',
-        color: '#EAF2FF',
-        fontFamily: "'Plus Jakarta Sans Variable', system-ui, sans-serif",
-        textAlign: 'center',
-      }}
-    >
-      <div>
-        <h1 style={{ fontFamily: "'Chakra Petch', sans-serif", fontSize: '2.5rem', margin: 0 }}>
-          Fantastic Beat
-        </h1>
-        <p style={{ color: '#A9B6D3' }}>Kerangka proyek siap. Layar game dibangun di tugas T14.</p>
-      </div>
-    </main>
+async function mulai(): Promise<void> {
+  const root = document.getElementById('app');
+  if (!root) return;
+  const services = createServices();
+  bindStorage(services.storage);
+
+  try {
+    await services.storage.init();
+    profile.value = await services.storage.loadProfile();
+  } catch (error) {
+    // Penyimpanan yang gagal tidak menghentikan game: pengaturan di localStorage tetap jalan.
+    showToast(pesanGalat(error), 'galat');
+  }
+  profileLoaded.value = true;
+
+  // Login Spotify: redirect web membawa kode di URL, native lewat deep link (docs/03, Spotify).
+  const tangani = async (url: string): Promise<void> => {
+    const hasil = await handleSpotifyRedirect(services, url);
+    if (!hasil.handled) return;
+    if (hasil.error) showToast(pesanGalat(hasil.error), 'galat');
+    else {
+      kembaliDariSpotify.value = true;
+      showToast(TEKS_UMUM.spotifyTersambung);
+    }
+  };
+  services.platform.onDeepLink((url) => void tangani(url));
+  await tangani(location.href);
+
+  hookRequest.value = parseStartHook(location.search, profile.value?.loadout);
+
+  const controller = createGameController(services);
+  // Hanya saat pengembangan: pegangan untuk uji tangan dan skrip Playwright.
+  if (import.meta.env.DEV) Object.assign(window, { __fb: { services, controller } });
+  reset(
+    peringatanSudahDibaca()
+      ? { id: 'judul', params: undefined }
+      : { id: 'peringatan', params: undefined },
   );
+  render(<App services={services} controller={controller} />, root);
+  services.platform.hideSplash();
 }
 
-const root = document.getElementById('app');
-if (root) render(<Kerangka />, root);
+void mulai();

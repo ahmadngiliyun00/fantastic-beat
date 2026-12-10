@@ -1,0 +1,607 @@
+/* HUD permainan (DESIGN.md, Komposisi HUD). Semua panel Lambung 92%, teks tidak menempel di panggung. */
+.layar-permainan {
+  padding: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: none;
+}
+
+.layar-permainan > * {
+  pointer-events: none;
+}
+
+.layar-permainan > .jeda-tirai {
+  pointer-events: auto;
+}
+
+.hud {
+  --atas: calc(56px + var(--inset-atas));
+  --atribusi: 0px;
+  --gerbang: calc(100% - 180px);
+  --u: var(--skala-hud, 1);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.hud-spotify {
+  --atribusi: 40px;
+}
+
+.hud button,
+.hud .atribusi-aktif {
+  pointer-events: auto;
+}
+
+.hud .panel {
+  padding: 0;
+}
+
+.label-hud {
+  font-size: var(--huruf-hud-label);
+  font-weight: 600;
+  color: var(--teks-kedua);
+  line-height: 1.2;
+}
+
+.angka-tetap {
+  display: inline-flex;
+  font-family: var(--huruf-judul-font);
+  font-weight: 700;
+}
+
+.angka-tetap .digit {
+  display: inline-block;
+  width: 0.66em;
+  text-align: center;
+}
+
+/* ───────── Potret ───────── */
+.hud-atas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--atas);
+  display: flex;
+  align-items: center;
+  gap: var(--ruang-3);
+  padding: var(--inset-atas) calc(var(--ruang-3) + var(--inset-kanan)) 0 var(--inset-kiri) !important;
+}
+
+.hud-atas .skor {
+  flex: 1;
+  font-size: calc(var(--huruf-hud-skor) * var(--u));
+}
+
+.hud-atas .akurasi {
+  font-size: calc(18px * var(--u));
+  color: var(--teks-kedua);
+}
+
+.hud-progres {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  clip-path: none;
+}
+
+.hud-rel {
+  position: absolute;
+  top: calc(var(--atas) + var(--atribusi));
+  height: calc(var(--gerbang) - var(--atas) - var(--atribusi));
+  width: 56px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ruang-2);
+  padding: var(--ruang-2) 0 !important;
+}
+
+.hud-rel-kiri {
+  left: var(--inset-kiri);
+}
+
+.hud-rel-kanan {
+  right: var(--inset-kanan);
+}
+
+.hud-kata-gerbang {
+  position: absolute;
+  left: calc(56px + var(--inset-kiri) + var(--ruang-2));
+  right: calc(56px + var(--inset-kanan) + var(--ruang-2));
+  top: calc(var(--gerbang) - 150px);
+  display: flex;
+  justify-content: center;
+}
+
+.hud-status {
+  position: absolute;
+  top: calc(var(--atas) + var(--atribusi) + var(--ruang-2));
+  left: calc(56px + var(--inset-kiri) + var(--ruang-2));
+  display: flex;
+  flex-direction: column;
+  padding: var(--ruang-1) var(--ruang-3) !important;
+  font-size: var(--huruf-kecil);
+  font-weight: 600;
+  max-width: calc(100% - 140px);
+}
+
+.hud-perisai {
+  color: var(--teks-kedua);
+}
+
+/* ───────── Pengali, combo, bola energi ───────── */
+.pengali {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ruang-1);
+  width: 100%;
+}
+
+.pengali-nilai {
+  position: relative;
+  font-family: var(--huruf-judul-font);
+  font-weight: 700;
+  font-size: calc(22px * var(--u));
+  line-height: 1;
+}
+
+.pengali-naik .pengali-angka {
+  color: var(--emas);
+}
+
+.retakan {
+  position: absolute;
+  inset: -4px -8px;
+  width: calc(100% + 16px);
+  height: calc(100% + 8px);
+  fill: none;
+  stroke: var(--emas);
+  stroke-width: 3;
+  stroke-linejoin: miter;
+  stroke-dasharray: 90;
+  animation: retakan-lintas 300ms var(--kurva) forwards;
+}
+
+@keyframes retakan-lintas {
+  from {
+    stroke-dashoffset: 90;
+  }
+  60% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+
+html[data-gerak='kurang'] .retakan {
+  display: none;
+}
+
+.pengali-bar {
+  display: block;
+  width: 36px;
+  height: 6px;
+  background: var(--garis-tegas);
+}
+
+.pengali-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--toska);
+}
+
+.combo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.1;
+}
+
+.combo-angka {
+  font-size: calc(18px * var(--u));
+}
+
+.bola-kotak {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ruang-1);
+  text-align: center;
+}
+
+.bola {
+  display: block;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  /* Satu-satunya bentuk bulat di HUD (DESIGN.md, Motif kristal). */
+  border-radius: 50%;
+}
+
+.bola svg {
+  display: block;
+}
+
+.bola-dasar {
+  fill: var(--lambung);
+}
+
+.bola-cairan {
+  fill: var(--toska);
+}
+
+.bola-garis {
+  fill: none;
+  stroke: var(--garis-tegas);
+  stroke-width: 2;
+}
+
+/* Glow hanya saat energi penuh (DESIGN.md, Anggaran glow). */
+.bola-penuh {
+  box-shadow: 0 0 14px 3px rgb(46 230 197 / 55%);
+}
+
+.bola-penuh .bola-garis {
+  stroke: var(--teks);
+}
+
+.bola-aktif .bola-cairan {
+  fill: var(--teks);
+}
+
+.daya-kotak {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ruang-1);
+}
+
+/* ───────── Daya Panggung ───────── */
+.daya {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 3px;
+  flex: 1;
+  width: 36px;
+  min-height: 0;
+}
+
+.daya-sel {
+  flex: 1;
+  max-height: 36px;
+  background: var(--garis-tegas);
+  clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
+}
+
+.daya-nyala {
+  background: var(--toska);
+}
+
+.daya-rendah .daya-nyala {
+  background: var(--koral);
+}
+
+.hud-rel-kanan .label-hud {
+  text-align: center;
+}
+
+.label-peringatan {
+  color: var(--koral);
+}
+
+/* ───────── Kata penilaian dan semangat ───────── */
+.kata {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: calc(var(--huruf-hud-kata) * 1.4);
+  text-align: center;
+}
+
+.kata-utama {
+  font-family: var(--huruf-judul-font);
+  font-weight: 700;
+  font-size: calc(var(--huruf-hud-kata) * var(--u));
+  line-height: 1.1;
+  color: var(--teks);
+  -webkit-text-stroke: 6px var(--malam);
+  paint-order: stroke fill;
+  animation: kata-masuk 120ms var(--kurva);
+}
+
+.kata-sempurna {
+  color: var(--toska);
+}
+
+.kata-oke {
+  color: var(--teks-kedua);
+}
+
+.kata-meleset {
+  color: var(--koral);
+}
+
+.kata-putus {
+  font-size: calc(var(--huruf-hud-kata) * 0.6 * var(--u));
+  color: var(--teks-kedua);
+}
+
+.kata-waktu {
+  font-size: calc(16px * var(--u));
+  font-weight: 600;
+  color: var(--teks-kedua);
+  -webkit-text-stroke: 4px var(--malam);
+  paint-order: stroke fill;
+}
+
+@keyframes kata-masuk {
+  from {
+    transform: scale(1.08);
+  }
+}
+
+html[data-gerak='kurang'] .kata-utama {
+  animation: none;
+}
+
+/* ───────── Pusat: hitung mundur, Siap?, Checkpoint ───────── */
+.hud-pusat {
+  position: absolute;
+  left: 50%;
+  top: 36%;
+  transform: translate(-50%, -50%);
+  padding: var(--ruang-3) var(--ruang-6) !important;
+  text-align: center;
+}
+
+.hitung-mundur {
+  display: block;
+  font-family: var(--huruf-judul-font);
+  font-weight: 700;
+  font-size: var(--huruf-raksasa);
+  line-height: 1.1;
+  animation: kata-masuk 160ms var(--kurva);
+}
+
+.spanduk {
+  font-family: var(--huruf-judul-font);
+  font-weight: 700;
+  font-size: var(--huruf-subjudul);
+}
+
+.hud-checkpoint {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--atas) + var(--atribusi) + var(--ruang-2));
+  transform: translateX(-50%);
+  padding: var(--ruang-1) var(--ruang-4) !important;
+  font-size: var(--huruf-kecil);
+  font-weight: 600;
+}
+
+.hud-fps {
+  position: absolute;
+  right: calc(var(--ruang-2) + var(--inset-kanan));
+  bottom: calc(var(--ruang-2) + var(--inset-bawah));
+  padding: 2px var(--ruang-2);
+  background: var(--hud);
+  font-size: var(--huruf-hud-label);
+  color: var(--teks-kedua);
+}
+
+/* ───────── Atribusi Spotify ───────── */
+.atribusi {
+  display: flex;
+  align-items: center;
+  gap: var(--ruang-2);
+  color: var(--teks);
+  text-decoration: none;
+  background: var(--hud);
+  pointer-events: none;
+}
+
+.atribusi-strip {
+  position: absolute;
+  top: var(--atas);
+  left: 0;
+  right: 0;
+  height: 40px;
+  padding: 0 var(--ruang-3) 0 calc(var(--ruang-3) + var(--inset-kiri));
+}
+
+.atribusi-blok {
+  flex-direction: column;
+  align-items: flex-start;
+  padding: var(--ruang-2);
+  min-width: 0;
+}
+
+.atribusi-sampul {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 4px;
+  object-fit: contain;
+  background: var(--lambung);
+}
+
+.atribusi-blok .atribusi-sampul {
+  width: 64px;
+  height: 64px;
+}
+
+@media (min-width: 720px) {
+  .atribusi-sampul {
+    border-radius: 8px;
+  }
+}
+
+.atribusi-teks {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  font-size: var(--huruf-hud-label);
+  line-height: 1.2;
+}
+
+.atribusi-judul,
+.atribusi-artis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.atribusi-judul {
+  font-weight: 600;
+}
+
+.atribusi-artis {
+  color: var(--teks-kedua);
+}
+
+.atribusi-logo {
+  flex: none;
+  width: 70px;
+  height: auto;
+}
+
+.atribusi-logo-teks {
+  flex: none;
+  min-width: 70px;
+  font-weight: 700;
+}
+
+/* ───────── Lanskap dan desktop ───────── */
+.hud-lanskap {
+  --panel: clamp(160px, 18vw, 260px);
+}
+
+.hud-lanskap .hud-panel {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: var(--panel);
+  display: flex;
+  flex-direction: column;
+  gap: var(--ruang-3);
+  padding: var(--ruang-3) !important;
+  overflow: hidden;
+}
+
+.hud-lanskap .hud-kiri {
+  left: 0;
+  padding-left: calc(var(--ruang-3) + var(--inset-kiri)) !important;
+  align-items: stretch;
+  justify-content: space-between;
+}
+
+.hud-lanskap .hud-kanan {
+  right: 0;
+  padding-right: calc(var(--ruang-3) + var(--inset-kanan)) !important;
+  justify-content: space-between;
+}
+
+.hud-lanskap .tombol-ikon {
+  align-self: flex-start;
+}
+
+.hud-lanskap .pengali {
+  align-items: flex-start;
+}
+
+.hud-lanskap .combo {
+  align-items: flex-start;
+}
+
+.hud-lanskap .bola-kotak {
+  flex-direction: row;
+  gap: var(--ruang-3);
+}
+
+.hud-lanskap .daya {
+  flex-direction: row;
+  width: 100%;
+  height: 24px;
+  flex: none;
+}
+
+.hud-lanskap .daya-sel {
+  max-height: none;
+  max-width: 28px;
+}
+
+.hud-lanskap .skor-blok {
+  display: flex;
+  flex-direction: column;
+}
+
+.hud-lanskap .skor {
+  /* Skor tujuh digit lebih panjang dari lebar panel bila huruf tidak ikut mengecil. */
+  font-size: min(calc(var(--huruf-hud-skor) * var(--u)), calc((var(--panel) - 28px) / 5.6));
+  line-height: 1.1;
+}
+
+.hud-lanskap .akurasi {
+  font-size: calc(24px * var(--u));
+  line-height: 1.1;
+}
+
+.hud-lanskap .kata {
+  flex: 1;
+  justify-content: center;
+  min-height: 0;
+}
+
+.hud-lanskap .kata-utama {
+  font-size: calc(var(--huruf-hud-kata) * 0.8 * var(--u));
+}
+
+.hud-lanskap .hud-status {
+  left: 50%;
+  transform: translateX(-50%);
+  top: var(--ruang-3);
+}
+
+.hud-lanskap .hud-checkpoint {
+  top: calc(var(--ruang-3) + 48px);
+}
+
+.hud-lanskap .hud-pusat {
+  top: 40%;
+}
+
+/* Panel lanskap yang sempit hanya menampilkan angka, tanpa label teks (DESIGN.md). */
+@media (max-width: 719px) {
+  .hud-lanskap .label-hud:not(.label-peringatan) {
+    display: none;
+  }
+
+  .hud-lanskap {
+    --panel: 128px;
+  }
+}
+
+@media (max-height: 460px) {
+  .hud-lanskap .hud-panel {
+    gap: var(--ruang-2);
+    padding-block: var(--ruang-2) !important;
+  }
+
+  .hud-lanskap .atribusi-blok .atribusi-sampul {
+    width: 40px;
+    height: 40px;
+  }
+}

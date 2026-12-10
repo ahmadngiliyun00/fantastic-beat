@@ -1,0 +1,65 @@
+/* Token desain Fantastic Beat. Nilai sama dengan DESIGN.md; ubah di sana dulu bila ada perubahan. */
+:root {
+  --malam: #070b1a;
+  --lambung: #10172e;
+  --garis: #24304f;
+  --garis-tegas: #5a6a91;
+  --teks: #eaf2ff;
+  --teks-kedua: #a9b6d3;
+  --toska: #2ee6c5;
+  --emas: #ffc53d;
+  --koral: #ff6b5a;
+  /* Lambung 92% di atas putih, kasus terburuk panggung terang (DESIGN.md, Kontras yang dihitung). */
+  --hud: rgb(16 23 46 / 92%);
+  --tirai: rgb(7 11 26 / 70%);
+
+  --ruang-1: 4px;
+  --ruang-2: 8px;
+  --ruang-3: 12px;
+  --ruang-4: 16px;
+  --ruang-5: 24px;
+  --ruang-6: 32px;
+  --ruang-7: 48px;
+  --ruang-8: 64px;
+
+  --huruf-judul-font: 'Chakra Petch', 'Plus Jakarta Sans Variable', system-ui, sans-serif;
+  --huruf-isi-font: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
+
+  --huruf-raksasa: clamp(40px, 9vw, 72px);
+  --huruf-judul: clamp(26px, 5vw, 36px);
+  --huruf-subjudul: clamp(19px, 3vw, 24px);
+  --huruf-isi: 16px;
+  --huruf-tombol: 16px;
+  --huruf-kecil: 14px;
+  --huruf-hud-skor: clamp(24px, 6vw, 40px);
+  --huruf-hud-kata: clamp(28px, 7vw, 48px);
+  --huruf-hud-label: 13px;
+
+  --sentuh: 48px;
+  --sentuh-hud: 56px;
+  --cincin: 3px;
+
+  /* Potongan sudut: tombol 8, panel 14, isian 6, tombol utama 12 (DESIGN.md, Motif kristal). */
+  --potong-tombol: 8px;
+  --potong-panel: 14px;
+  --potong-isian: 6px;
+  --potong-utama: 12px;
+
+  --gerak-layar: 180ms;
+  --kurva: cubic-bezier(0.2, 0, 0, 1);
+
+  --skala-hud: 1;
+
+  --inset-atas: env(safe-area-inset-top, 0px);
+  --inset-kanan: env(safe-area-inset-right, 0px);
+  --inset-bawah: env(safe-area-inset-bottom, 0px);
+  --inset-kiri: env(safe-area-inset-left, 0px);
+
+  --tepi: var(--ruang-4);
+}
+
+@media (min-width: 720px) {
+  :root {
+    --tepi: var(--ruang-6);
+  }
+}

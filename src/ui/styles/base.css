@@ -1,0 +1,133 @@
+/* Dasar: reset ringan, kursor, fokus, dan gerak. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: var(--malam);
+  color: var(--teks);
+  font-family: var(--huruf-isi-font);
+  font-size: var(--huruf-isi);
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+
+body {
+  overflow: hidden;
+}
+
+#app {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--huruf-judul-font);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  text-align: inherit;
+}
+
+a {
+  color: var(--toska);
+}
+
+/* Kursor ditetapkan sekali di sini untuk semua kontrol (R-39). */
+a[href],
+button:not(:disabled):not([aria-disabled='true']),
+summary,
+select:not(:disabled),
+label[for],
+input[type='checkbox']:not(:disabled),
+input[type='radio']:not(:disabled),
+input[type='range']:not(:disabled),
+[role='button']:not([aria-disabled='true']),
+[role='tab']:not([aria-disabled='true']),
+[role='switch']:not([aria-disabled='true']),
+[role='radio']:not([aria-disabled='true']) {
+  cursor: pointer;
+}
+
+button:disabled,
+[aria-disabled='true'],
+input:disabled {
+  cursor: not-allowed;
+}
+
+/* Cincin fokus Toska padat 3px. Tombol berbentuk terpancung menggambarnya lewat pembungkus
+   (lihat komponen.css), kontrol lain memakai outline biasa. */
+:focus-visible {
+  outline: var(--cincin) solid var(--toska);
+  outline-offset: 2px;
+}
+
+.tombol-badan:focus-visible,
+.tombol-badan:focus {
+  outline: none;
+}
+
+.sr-saja {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Angka yang berubah tiap frame tidak boleh membuat lebar melompat. */
+.angka {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
+}
+
+.teks-kedua {
+  color: var(--teks-kedua);
+}
+
+.teks-kecil {
+  font-size: var(--huruf-kecil);
+}
+
+/* Kurangi gerakan: satu sumber, atribut di <html> yang diatur App dari pengaturan dan sistem. */
+html[data-gerak='kurang'] *,
+html[data-gerak='kurang'] *::before,
+html[data-gerak='kurang'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}

@@ -1,6 +1,6 @@
 # Status proyek
 
-Terakhir diperbarui: 2026-12-10, commit T13.
+Terakhir diperbarui: 2026-12-10, commit T14.
 
 Cara membaca: tabel di bawah adalah ringkasan per tugas. Bagian "Sudah", "Belum", dan "Kurang" merinci isinya. Setiap tugas memperbarui berkas ini di commit-nya sendiri.
 
@@ -21,7 +21,7 @@ Cara membaca: tabel di bawah adalah ringkasan per tugas. Bagian "Sudah", "Belum"
 | T11 | Penyimpanan, simpan dan muat, rekor | Sebagian |
 | T12 | Integrasi Spotify | Sebagian |
 | T13 | Aplikasi Android, iOS, dan PWA | Sebagian |
-| T14 | Antarmuka, HUD, dan pengendali permainan | Belum |
+| T14 | Antarmuka, HUD, dan pengendali permainan | Sebagian |
 | T15 | Tutorial animasi | Belum |
 | T16 | Pengujian menyeluruh dan perbaikan | Belum |
 | T17 | CI/CD dan panduan instal | Belum |
@@ -35,7 +35,7 @@ Cara membaca: tabel di bawah adalah ringkasan per tugas. Bagian "Sudah", "Belum"
 
 ## Belum
 
-- Semua kode modul (T04 sampai T15).
+- Tutorial (T15) dan pengujian, CI, serta rilis (T16 sampai T18).
 - Build Android dan iOS, rilis v0.1.0.
 
 ## Kurang (catatan dan utang)
@@ -418,6 +418,33 @@ Empat usulan kontrak dari tinjauan T02 sudah diterapkan di Lampiran A dan `src/c
   - npm run build (web): 2,6 detik; PWA precache setelah ikon ditambahkan: 21 entri, 177,43 KiB
   - Build iOS simulator: gagal setelah 54 detik (percobaan pertama) dan 15 detik (percobaan kedua) karena disk penuh, jadi belum ada waktu build iOS yang sah
   - Ukuran ikon: icon-192.png 9.482 byte, icon-512.png 26.562 byte, icon-maskable-512.png 26.867 byte (diukur sebelum ikon dirender ulang dengan desain akhir)
+
+### T14: Antarmuka, HUD, dan pengendali permainan
+
+- Sudah:
+  - Fondasi: `src/app` (services, state dengan signals, router berlapis, GameController) dan komponen UI buatan sendiri (tombol, tab, slider, dialog, daftar berstatus, ikon SVG) mengikuti DESIGN.md.
+  - Jalur permainan: Peringatan fotosensitif, Judul, Persiapan lagu, Permainan dengan HUD potret dan lanskap, menu Jeda (lanjut dengan hitung mundur, simpan 3 slot, pengaturan cepat), Panggung padam dengan lanjut dari checkpoint, dan Hasil.
+  - Layar menu: Profil baru, Menu utama, Pustaka (tab Bawaan, Lokal, Spotify, YouTube Music "Segera hadir"), Detail lagu dengan Latihan, Loadout dengan pratinjau 3D, Muat permainan, dan Tentang.
+  - Layar pengaturan: Pengaturan lengkap dengan atur ulang tombol, Kalibrasi, Sambungkan Spotify, dan Persiapan ketukan.
+  - Alur dari Judul sampai Hasil diuji dengan Playwright di 390x844 dan 1280x720: peringkat S dengan bot, konsol tanpa galat aplikasi.
+- Belum:
+  - Tutorial animasi (T15); layar tutorial masih sementara.
+  - Jalur Spotify dan lagu lokal belum diuji dengan akun, perangkat, atau berkas nyata; hanya jalur lagu bawaan yang diuji dari ujung ke ujung.
+  - Delivery Gate antislop penuh belum dijalankan; dijadwalkan di T16.
+  - Tombol kembali Android belum tersambung karena `PlatformService` tidak punya kejadiannya.
+- Kurang (catatan dan utang):
+  - Logo putih Spotify belum ada di `public/brand/spotify/` (HUD dan Detail lagu jatuh ke teks "Spotify"). Harus diunduh dari pedoman merek Spotify.
+  - `index.html` belum memuat `link rel=icon`, `apple-touch-icon`, dan meta Referrer-Policy.
+  - Slider Ukuran HUD dibatasi 80 sampai 120 persen dan kecepatan nada berlangkah 0,1, karena `migrateSettings` membatasi 0,8 sampai 1,25 dan membulatkan 0,1. Docs 03 menulis 80 sampai 140 persen dan langkah 0,25; selaraskan di T16.
+  - Menu utama lanskap belum menampilkan karakter pemain karena `SceneSpec` menu tidak membawa loadout.
+  - Pilihan perangkat Spotify dibuat di dua tempat (Detail lagu dan layar Sambungkan); satukan di T16.
+  - Ganti tab dengan LB dan RB gamepad belum ada (`InputAction` kontrak tidak punya aksi tab).
+  - Penanda peringatan fotosensitif memakai kunci `fb.peringatan.v1` yang belum tercatat di 04 bagian 7.
+- Bukti: typecheck lulus, 1.137 tes lulus (92 berkas), `npm run build` lulus, Prettier bersih, tanpa em dash.
+- Ukuran terukur:
+  - Bundel JS entri setelah gzip: 242,94 kB (anggaran 600 kB).
+  - Persiapan Orbit Neon sampai layar Permainan di Chromium dengan GPU perangkat lunak: sekitar 9 detik (bukan angka perangkat nyata).
+  - FPS dan kontras akhir di perangkat nyata: belum diukur.
 
 ## Keputusan dan tindakan yang menunggu pemilik proyek
 
