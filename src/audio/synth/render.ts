@@ -2,7 +2,7 @@ import { AppError } from '../../core/errors';
 import { createRng } from '../../core/rng';
 import { createImpulse, createNoise } from './impulse';
 import { playNote, type ChannelName, type Voices } from './instruments';
-import type { SynthNote, ToneSettings } from './types';
+import type { Instrument, SynthNote, ToneSettings } from './types';
 
 export const SONG_SAMPLE_RATE = 44100;
 export const SONG_CHANNELS = 2;
@@ -58,10 +58,6 @@ const SHAPER_KNEE = 0.7;
 const SHAPER_RANGE = 0.22;
 const SHAPER_POINTS = 2049;
 const SAFE_PEAK = 0.98;
-const CHUNK_SEC = 2;
-// Suspend dibulatkan ke kuantum render; jeda ini memastikan not potongan berikutnya
-// dijadwalkan sebelum waktunya tiba.
-const SUSPEND_LEAD_SEC = 0.05;
 
 export function softClipCurve(): Float32Array<ArrayBuffer> {
   const curve = new Float32Array(SHAPER_POINTS);
@@ -117,7 +113,11 @@ function buildMaster(ctx: BaseAudioContext): AudioNode {
   return input;
 }
 
-function buildVoices(ctx: BaseAudioContext, req: RenderRequest): Voices {
+/** Bus efek bersama: master, kirim reverb (konvolusi impuls buatan), dan gema. */
+function buildBus(
+  ctx: BaseAudioContext,
+  req: RenderRequest,
+): { master: AudioNode; reverbIn: AudioNode; echoIn: AudioNode } {
   const master = buildMaster(ctx);
   const tone = req.tone;
 
@@ -143,49 +143,163 @@ function buildVoices(ctx: BaseAudioContext, req: RenderRequest): Voices {
   delay.connect(echoOut);
   echoOut.connect(master);
   echoOut.connect(reverbIn);
+  return { master, reverbIn, echoIn };
+}
+
+// ──────────────────────── bunyi satuan ────────────────────────
+// Setiap bunyi unik dirender sekali di konteks kecil lalu dicampur di JavaScript. Membuat satu
+// rantai node untuk tiap not membuat render lagu penuh memakan belasan detik di HP.
+
+/** Variasi derau agar pukulan perkusi berurutan tidak terdengar identik. */
+const NOISE_VARIANTS = 4;
+const RENDER_BATCH = 6;
+
+const NOISY: ReadonlySet<Instrument> = new Set([
+  'kick',
+  'snare',
+  'clap',
+  'hat',
+  'openhat',
+  'crash',
+]);
+const SUSTAINED: ReadonlySet<Instrument> = new Set(['bass', 'pad', 'lead']);
+
+function channelOf(instrument: Instrument): ChannelName {
+  if (instrument === 'openhat') return 'hat';
+  if (instrument === 'pad') return 'padL';
+  return instrument;
+}
+
+function soundSeconds(note: SynthNote, tone: ToneSettings): number {
+  switch (note.instrument) {
+    case 'kick':
+      return 0.6;
+    case 'snare':
+      return 0.36;
+    case 'clap':
+      return 0.4;
+    case 'hat':
+      return 0.11;
+    case 'openhat':
+      return 0.7;
+    case 'crash':
+      return 3.5;
+    case 'bass':
+      return note.dur + 0.3;
+    case 'pad':
+      return note.dur + (note.dur < 0.3 ? 0.4 : 1.4);
+    case 'lead':
+      return note.dur + 0.5;
+    case 'arp':
+      return (tone.arp === 'triangle' ? 0.12 : 0.07) * 6;
+  }
+}
+
+interface SoundSpec {
+  key: string;
+  note: SynthNote;
+  variant: number;
+}
+
+function soundSpec(note: SynthNote, count: number): SoundSpec {
+  const variant = NOISY.has(note.instrument) ? count % NOISE_VARIANTS : 0;
+  const dur = SUSTAINED.has(note.instrument) ? Math.round(note.dur * 1000) / 1000 : 0;
+  // Filter bass dibuka sebanding kecepatan pukul, jadi kecepatan ikut menentukan bunyinya.
+  const velocity =
+    note.instrument === 'bass' ? Math.max(0.1, Math.round(note.velocity * 10) / 10) : 1;
+  return {
+    key: `${note.instrument}|${note.pitches.join(',')}|${dur}|${velocity}|${variant}`,
+    note: { ...note, t: 0, dur, velocity },
+    variant,
+  };
+}
+
+interface Sound {
+  /** Satu kanal, atau dua untuk pad (suara kiri dan kanan). */
+  data: Float32Array[];
+  velocity: number;
+}
+
+async function renderSound(
+  spec: SoundSpec,
+  req: RenderRequest,
+  factory: OfflineContextFactory,
+): Promise<Sound> {
+  const { note } = spec;
+  const stereo = note.instrument === 'pad';
+  const length = Math.ceil(soundSeconds(note, req.tone) * SONG_SAMPLE_RATE);
+  const ctx = factory(stereo ? 2 : 1, length, SONG_SAMPLE_RATE);
+  const merger = stereo ? ctx.createChannelMerger(2) : null;
+  merger?.connect(ctx.destination);
 
   const channels = {} as Record<ChannelName, AudioNode>;
-  for (const name of Object.keys(CHANNELS) as ChannelName[]) {
-    const spec = CHANNELS[name];
+  const names: ChannelName[] = stereo ? ['padL', 'padR'] : [channelOf(note.instrument)];
+  names.forEach((name, index) => {
+    const filterSpec = CHANNELS[name].filter;
     const input = ctx.createGain();
-    input.gain.value = spec.level;
     let tail: AudioNode = input;
-    if (spec.filter) {
+    if (filterSpec) {
       const filter = ctx.createBiquadFilter();
-      filter.type = spec.filter.type;
-      filter.frequency.value = spec.filter.hz;
-      if (spec.filter.q !== undefined) filter.Q.value = spec.filter.q;
+      filter.type = filterSpec.type;
+      filter.frequency.value = filterSpec.hz;
+      if (filterSpec.q !== undefined) filter.Q.value = filterSpec.q;
       tail.connect(filter);
       tail = filter;
     }
-    const panner = ctx.createStereoPanner();
-    panner.pan.value = spec.pan;
-    tail.connect(panner);
-    panner.connect(master);
-    if (spec.reverb > 0) {
-      const send = ctx.createGain();
-      send.gain.value = spec.reverb * tone.reverb * 2;
-      panner.connect(send);
-      send.connect(reverbIn);
-    }
-    if (spec.echo > 0 && tone.echo > 0) {
-      const send = ctx.createGain();
-      send.gain.value = spec.echo;
-      panner.connect(send);
-      send.connect(echoIn);
-    }
+    if (merger) tail.connect(merger, 0, index);
+    else tail.connect(ctx.destination);
     channels[name] = input;
-  }
+  });
 
-  const noise = createNoise(ctx, 1, req.seed + 7);
-  const offsets = createRng(req.seed + 13);
-  return {
+  const offsets = createRng(req.seed + 13 + spec.variant);
+  const voices: Voices = {
     ctx,
-    noise,
+    noise: createNoise(ctx, 1, req.seed + 7),
     channels,
-    tone,
+    tone: req.tone,
     noiseOffset: () => offsets.next() * 0.9,
   };
+  playNote(voices, note, 0);
+  const buffer = await ctx.startRendering();
+  // Disalin supaya tidak bergantung pada umur AudioBuffer konteks kecil.
+  const data = [Float32Array.from(buffer.getChannelData(0))];
+  if (stereo) data.push(Float32Array.from(buffer.getChannelData(1)));
+  return { data, velocity: note.velocity };
+}
+
+interface Mix {
+  left: Float32Array;
+  right: Float32Array;
+  reverb: Float32Array;
+  echo: Float32Array;
+}
+
+/** Menambahkan satu bunyi ke bus kering dan bus kirim efek, mulai dari sampel `start`. */
+function addToMix(
+  mix: Mix,
+  data: Float32Array,
+  start: number,
+  gain: number,
+  name: ChannelName,
+  tone: ToneSettings,
+): void {
+  const spec = CHANNELS[name];
+  // Hukum pan daya sama, seperti StereoPannerNode untuk masukan mono.
+  const angle = ((spec.pan + 1) / 2) * (Math.PI / 2);
+  const gl = Math.cos(angle) * spec.level * gain;
+  const gr = Math.sin(angle) * spec.level * gain;
+  const mono = (gl + gr) / 2;
+  const reverb = mono * spec.reverb * tone.reverb * 2;
+  const echo = tone.echo > 0 ? mono * spec.echo : 0;
+  const length = Math.min(data.length, mix.left.length - start);
+  for (let i = 0; i < length; i++) {
+    const v = data[i] as number;
+    const at = start + i;
+    mix.left[at] = (mix.left[at] as number) + v * gl;
+    mix.right[at] = (mix.right[at] as number) + v * gr;
+    if (reverb > 0) mix.reverb[at] = (mix.reverb[at] as number) + v * reverb;
+    if (echo > 0) mix.echo[at] = (mix.echo[at] as number) + v * echo;
+  }
 }
 
 export function peakOf(buffer: AudioBuffer): number {
@@ -217,37 +331,58 @@ export async function renderSynth(
   const from = req.fromSec ?? 0;
   const to = Math.min(req.toSec ?? req.durationSec, req.durationSec);
   const seconds = Math.max(0.01, to - from);
-  const ctx = factory(SONG_CHANNELS, Math.round(seconds * SONG_SAMPLE_RATE), SONG_SAMPLE_RATE);
-  const voices = buildVoices(ctx, req);
-  const notes = req.notes.filter((n) => n.t >= from && n.t < to);
+  const length = Math.round(seconds * SONG_SAMPLE_RATE);
+  const ctx = factory(SONG_CHANNELS, length, SONG_SAMPLE_RATE);
   const report = req.onProgress;
-  let next = 0;
-  const scheduleUntil = (limit: number): void => {
-    while (next < notes.length && (notes[next] as SynthNote).t - from < limit) {
-      const note = notes[next] as SynthNote;
-      playNote(voices, note, note.t - from);
-      next++;
-    }
-  };
 
-  if (typeof ctx.suspend === 'function') {
-    // Node dibuat per potongan saat render berjalan. Bila semua not dijadwalkan di awal, setiap
-    // node yang belum berbunyi ikut diproses tiap kuantum dan waktu render tumbuh kuadratik.
-    scheduleUntil(CHUNK_SEC);
-    const chunks = Math.ceil(seconds / CHUNK_SEC);
-    for (let k = 1; k < chunks; k++) {
-      ctx
-        .suspend(k * CHUNK_SEC - SUSPEND_LEAD_SEC)
-        .then(() => {
-          scheduleUntil((k + 1) * CHUNK_SEC);
-          report?.(k / chunks);
-          return ctx.resume();
-        })
-        .catch(() => undefined);
-    }
-  } else {
-    scheduleUntil(Number.POSITIVE_INFINITY);
+  const counts = new Map<Instrument, number>();
+  const events = req.notes
+    .filter((n) => n.t >= from && n.t < to)
+    .map((note) => {
+      const count = counts.get(note.instrument) ?? 0;
+      counts.set(note.instrument, count + 1);
+      return { note, spec: soundSpec(note, count) };
+    });
+
+  const specs = [...new Map(events.map((e) => [e.spec.key, e.spec])).values()];
+  const sounds = new Map<string, Sound>();
+  for (let i = 0; i < specs.length; i += RENDER_BATCH) {
+    const batch = specs.slice(i, i + RENDER_BATCH);
+    const rendered = await Promise.all(batch.map((spec) => renderSound(spec, req, factory)));
+    batch.forEach((spec, k) => sounds.set(spec.key, rendered[k] as Sound));
+    report?.((0.7 * (i + batch.length)) / specs.length);
   }
+
+  const dry = ctx.createBuffer(SONG_CHANNELS, length, SONG_SAMPLE_RATE);
+  const reverb = ctx.createBuffer(1, length, SONG_SAMPLE_RATE);
+  const echo = ctx.createBuffer(1, length, SONG_SAMPLE_RATE);
+  const mix: Mix = {
+    left: dry.getChannelData(0),
+    right: dry.getChannelData(1),
+    reverb: reverb.getChannelData(0),
+    echo: echo.getChannelData(0),
+  };
+  for (const { note, spec } of events) {
+    const sound = sounds.get(spec.key) as Sound;
+    const start = Math.round((note.t - from) * SONG_SAMPLE_RATE);
+    const gain = note.velocity / sound.velocity;
+    const name = channelOf(note.instrument);
+    addToMix(mix, sound.data[0] as Float32Array, start, gain, name, req.tone);
+    const right = sound.data[1];
+    if (right) addToMix(mix, right, start, gain, 'padR', req.tone);
+  }
+  report?.(0.8);
+
+  const bus = buildBus(ctx, req);
+  const feed = (buffer: AudioBuffer, target: AudioNode): void => {
+    const source = ctx.createBufferSource();
+    source.buffer = buffer;
+    source.connect(target);
+    source.start(0);
+  };
+  feed(dry, bus.master);
+  feed(reverb, bus.reverbIn);
+  feed(echo, bus.echoIn);
 
   const buffer = await ctx.startRendering();
   const peak = peakOf(buffer);

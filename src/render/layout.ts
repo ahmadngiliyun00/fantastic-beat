@@ -5,6 +5,8 @@ export const LANE_WIDTH = 1;
 export const TRACK_LENGTH = 30;
 /** Jarak di belakang gerbang tempat nada meleset masih digambar sebelum hilang. */
 export const PAST_DISTANCE = 3;
+/** Panjang lantai di depan gerbang; cukup sampai tepi bawah layar potret yang sangat tinggi. */
+export const FLOOR_FRONT = 8;
 /** Waktu tampak nada = VISIBLE_TIME_BASE / noteSpeed detik. */
 export const VISIBLE_TIME_BASE = 2.4;
 export const CAMERA_FOV = 60;

@@ -31,6 +31,8 @@ fi
 
 version="$(node -p "require('./package.json').version")"
 
+# Vite tidak memeriksa tipe, jadi galat tipe harus menghentikan build di sini.
+npm run typecheck
 npm run build
 npx cap sync android
 

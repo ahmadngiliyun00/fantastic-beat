@@ -786,7 +786,7 @@ Di potret, kategori adalah daftar navigasi yang membuka halaman sendiri. Di lans
 
 | Kontrol | Nilai | Perilaku |
 | --- | --- | --- |
-| Kecepatan nada | 1 sampai 4, langkah 0,25, default 2 | `gameplay.noteSpeed`. Teks nilai: "2,0". |
+| Kecepatan nada | 1 sampai 4, langkah 0,1, default 2 | `gameplay.noteSpeed`. Teks nilai: "2,0". |
 | Toleransi | Ketat, Normal, Santai | `gameplay.tolerance`. Keterangan per pilihan: "Jendela Sempurna 35 ms", "50 ms", "70 ms". |
 | Tanpa gagal | sakelar | `gameplay.noFail`. Keterangan: "Daya Panggung tidak bisa habis. Hasil tetap masuk rekor." |
 | Jumlah lajur bawaan | 4, 5 | `gameplay.laneCount` |
@@ -835,7 +835,7 @@ Keterangan di bawah offset: "Pakai headset Bluetooth? Jalankan kalibrasi dengan 
 | Kontrol | Nilai | Perilaku |
 | --- | --- | --- |
 | Simbol lajur | sakelar | `display.colorblindGlyphs`. Pratinjau lima kristal dengan simbolnya di bawah sakelar. Keterangan: "Menampilkan simbol di setiap nada, membantu bila warna lajur sulit dibedakan." |
-| Ukuran HUD | 80% sampai 140%, langkah 10% | `display.hudScale` (0,8 sampai 1,4, [02-DESAIN-GAME.md](02-DESAIN-GAME.md) bagian 16.5) |
+| Ukuran HUD | 80% sampai 120%, langkah 10% | `display.hudScale` (0,8 sampai 1,25, [02-DESAIN-GAME.md](02-DESAIN-GAME.md) bagian 16.5) |
 
 ### Akun dan Koneksi
 

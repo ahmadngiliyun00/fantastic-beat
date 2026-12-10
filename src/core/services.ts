@@ -258,6 +258,11 @@ export interface PlatformService {
   keepAwake(on: boolean): Promise<void>;
   onBackground(cb: () => void): () => void;
   onForeground(cb: () => void): () => void;
+  /**
+   * Tombol atau gestur Kembali Android. Penangan mengembalikan true bila sudah menangani;
+   * bila false, aplikasi diminimalkan (bukan ditutup). Tidak ada di web dan iOS.
+   */
+  onBack?(cb: () => boolean): () => void;
   /** 'mandiri' untuk lagu bawaan dan lokal, 'campur' saat audio diputar aplikasi Spotify. */
   setAudioSessionMode(mode: 'mandiri' | 'campur'): void;
   hideSplash(): void;

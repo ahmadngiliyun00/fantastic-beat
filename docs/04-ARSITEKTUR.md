@@ -125,6 +125,8 @@ Setelah setiap penilaian selain meleset, `deltaMs` masuk jendela 16 nilai. Bila 
 
 Nada pertama selalu minimal 3 detik setelah waktu putar dimulai. Pemutar buffer memulai dari waktu negatif bila perlu. Lagu Spotify tidak bisa dimulai dari waktu negatif, sehingga untuk setiap chart ber-`songId` `spotify:`, apa pun origin analisisnya, generator membuat nada pertama paling cepat di detik ke-3 dan detik awal dipakai untuk mengunci sinkron ([06-PIPELINE-BEATMAP.md](06-PIPELINE-BEATMAP.md) bagian 5.3 dan aturan V03).
 
+Perender lagu bawaan (`src/audio/synth`) membuat setiap bunyi unik sekali di konteks kecil, mencampurnya ke bus di JavaScript, lalu satu OfflineAudioContext mengurus reverb, gema, kompresor, dan pembatas. Menjadwalkan satu rantai node per not membuat render 4 sampai 6 kali lebih lambat.
+
 ## 5. Loop frame
 
 Renderer memiliki loop `requestAnimationFrame` tunggal. Saat bermain, GameController memasang `FrameProvider`:
@@ -160,7 +162,7 @@ IndexedDB `fantastic-beat`, versi skema 1:
 | `spotifyPrep` | `trackId` | `SpotifyPrep` |
 | `profile` | `key` = `utama` | `Profile` |
 
-localStorage: `fb.settings.v1` (pengaturan), `fb.spotify.token.v1` (token), `fb.spotify.pkce.v1` (verifier dan state selama login, dihapus setelah dipakai).
+localStorage: `fb.settings.v1` (pengaturan), `fb.spotify.token.v1` (token), `fb.spotify.pkce.v1` (verifier dan state selama login, dihapus setelah dipakai), `fb.peringatan.v1` (penanda peringatan fotosensitif sudah dibaca).
 
 ## 8. Web dan native
 
@@ -172,6 +174,7 @@ localStorage: `fb.settings.v1` (pengaturan), `fb.spotify.token.v1` (token), `fb.
 | Getar | `navigator.vibrate` bila ada | @capacitor/haptics | @capacitor/haptics |
 | Sesi audio | `navigator.audioSession` bila ada | bawaan | `AVAudioSession` playback dengan `mixWithOthers` |
 | Pilih berkas audio | `<input type="file">` | sama | sama |
+| Tombol Kembali | Escape | tombol atau gestur sistem; di Menu utama aplikasi diminimalkan | tidak ada, memakai tombol di layar |
 
 ## 9. Anggaran kinerja
 
@@ -179,7 +182,7 @@ localStorage: `fb.settings.v1` (pengaturan), `fb.spotify.token.v1` (token), `fb.
 | --- | --- |
 | FPS saat bermain di iPhone 12, kualitas sedang | 60 |
 | Draw call per frame, kualitas sedang | di bawah 150 |
-| Render satu lagu bawaan | di bawah 4 detik di iPhone 12, di bawah 3 detik di desktop |
+| Render satu lagu bawaan | di bawah 4 detik di iPhone 12, di bawah 3 detik di desktop (terukur 10 Desember 2026 di Mac M1 Pro: WebKit 1,0 sampai 1,8 detik, Chromium 2,0 sampai 4,2 detik) |
 | Analisis lagu lokal 4 menit | di bawah 15 detik di iPhone 12, di bawah 10 detik di desktop |
 | JS awal setelah gzip | di bawah 600 KB |
 
@@ -837,6 +840,11 @@ export interface PlatformService {
   keepAwake(on: boolean): Promise<void>;
   onBackground(cb: () => void): () => void;
   onForeground(cb: () => void): () => void;
+  /**
+   * Tombol atau gestur Kembali Android. Penangan mengembalikan true bila sudah menangani;
+   * bila false, aplikasi diminimalkan (bukan ditutup). Tidak ada di web dan iOS.
+   */
+  onBack?(cb: () => boolean): () => void;
   /** 'mandiri' untuk lagu bawaan dan lokal, 'campur' saat audio diputar aplikasi Spotify. */
   setAudioSessionMode(mode: 'mandiri' | 'campur'): void;
   hideSplash(): void;

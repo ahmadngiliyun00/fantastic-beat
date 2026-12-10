@@ -6,6 +6,7 @@ import { createNativePlatform, type NativeDeps } from './native';
 function fakeDeps(overrides: Partial<NativeDeps> = {}) {
   let urlOpen: (url: string) => void = () => {};
   let stateChange: (active: boolean) => void = () => {};
+  let backButton: () => void = () => {};
   const handle = { remove: async () => {} };
   const deps: NativeDeps = {
     platform: 'android',
@@ -17,6 +18,11 @@ function fakeDeps(overrides: Partial<NativeDeps> = {}) {
       stateChange = cb;
       return handle;
     }),
+    addBackButton: vi.fn(async (cb: () => void) => {
+      backButton = cb;
+      return handle;
+    }),
+    minimizeApp: vi.fn(async () => {}),
     getLaunchUrl: vi.fn(async () => null),
     openBrowser: vi.fn(async () => {}),
     closeBrowser: vi.fn(async () => {}),
@@ -33,6 +39,7 @@ function fakeDeps(overrides: Partial<NativeDeps> = {}) {
     deps,
     openUrl: (url: string) => urlOpen(url),
     setActive: (active: boolean) => stateChange(active),
+    pressBack: () => backButton(),
   };
 }
 
@@ -111,6 +118,35 @@ describe('platform native', () => {
     offFront();
     f.setActive(true);
     expect(log).toEqual(['latar', 'depan']);
+  });
+
+  it('Kembali Android: penangan terakhir dulu, minimalkan bila tidak ditangani', async () => {
+    const f = fakeDeps();
+    const p = createNativePlatform(f.deps);
+    await flush();
+    const log: string[] = [];
+    p.onBack?.(() => {
+      log.push('dasar');
+      return false;
+    });
+    const lepas = p.onBack?.(() => {
+      log.push('dialog');
+      return true;
+    });
+    f.pressBack();
+    expect(log).toEqual(['dialog']);
+    expect(f.deps.minimizeApp).not.toHaveBeenCalled();
+    lepas?.();
+    f.pressBack();
+    expect(log).toEqual(['dialog', 'dasar']);
+    expect(f.deps.minimizeApp).toHaveBeenCalledTimes(1);
+  });
+
+  it('iOS tidak mendaftarkan tombol Kembali', async () => {
+    const f = fakeDeps({ platform: 'ios' });
+    createNativePlatform(f.deps);
+    await flush();
+    expect(f.deps.addBackButton).not.toHaveBeenCalled();
   });
 
   it('meneruskan getar, layar menyala, dan splash ke plugin tanpa melempar galat', async () => {

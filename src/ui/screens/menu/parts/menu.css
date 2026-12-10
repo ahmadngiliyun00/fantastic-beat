@@ -55,8 +55,8 @@
   padding-bottom: var(--ruang-5);
 }
 
-/* Di bawah 400 px empat tab tidak muat satu baris: kisi 2 x 2 supaya label tidak terpotong. */
-@media (max-width: 399px) {
+/* Di HP empat tab tidak muat satu baris: kisi 2 x 2 supaya label tidak terpotong. */
+@media (max-width: 519px) {
   .pustaka > .tab-daftar {
     display: grid;
     grid-template-columns: 1fr 1fr;

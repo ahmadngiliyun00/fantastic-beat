@@ -27,6 +27,7 @@ import {
 } from './geometry';
 import {
   LANE_WIDTH,
+  FLOOR_FRONT,
   PAST_DISTANCE,
   TRACK_LENGTH,
   laneCenterX,
@@ -129,8 +130,8 @@ export function createTrack(
 
   const group = new Group();
   group.name = 'jalur';
-  const centerZ = (-TRACK_LENGTH + PAST_DISTANCE) / 2;
-  const length = TRACK_LENGTH + PAST_DISTANCE;
+  const centerZ = (-TRACK_LENGTH + FLOOR_FRONT) / 2;
+  const length = TRACK_LENGTH + FLOOR_FRONT;
 
   const floorGeometry = new PlaneGeometry(width + 0.3, length);
   floorGeometry.rotateX(-Math.PI / 2);

@@ -1,6 +1,6 @@
 # Status proyek
 
-Terakhir diperbarui: 2026-12-10, commit T15.
+Terakhir diperbarui: 2026-12-10, commit T16.
 
 Cara membaca: tabel di bawah adalah ringkasan per tugas. Bagian "Sudah", "Belum", dan "Kurang" merinci isinya. Setiap tugas memperbarui berkas ini di commit-nya sendiri.
 
@@ -23,7 +23,7 @@ Cara membaca: tabel di bawah adalah ringkasan per tugas. Bagian "Sudah", "Belum"
 | T13 | Aplikasi Android, iOS, dan PWA | Sebagian |
 | T14 | Antarmuka, HUD, dan pengendali permainan | Sebagian |
 | T15 | Tutorial animasi | Sebagian |
-| T16 | Pengujian menyeluruh dan perbaikan | Belum |
+| T16 | Pengujian menyeluruh dan perbaikan | Sebagian |
 | T17 | CI/CD dan panduan instal | Belum |
 | T18 | Rilis v0.1.0 | Belum |
 
@@ -35,7 +35,7 @@ Cara membaca: tabel di bawah adalah ringkasan per tugas. Bagian "Sudah", "Belum"
 
 ## Belum
 
-- Tutorial (T15) dan pengujian, CI, serta rilis (T16 sampai T18).
+- CI, panduan instal final, dan rilis (T17 dan T18).
 - Build Android dan iOS, rilis v0.1.0.
 
 ## Kurang (catatan dan utang)
@@ -483,6 +483,27 @@ Empat usulan kontrak dari tinjauan T02 sudah diterapkan di Lampiran A dan `src/c
   - Seluruh tes: 1220 lulus di 97 berkas, sekitar 6,6 detik
   - Lebar gulir dokumen: 390 px pada viewport 390 dan 1280 px pada viewport 1280
   - Ukuran tombol di langkah 6: 48 sampai 56 px tingginya, lebar terkecil 99 px
+
+### T16: Pengujian menyeluruh dan perbaikan
+
+- Sudah:
+  - Tes ujung ke ujung Playwright (`e2e/`, `npm run e2e`) di Chromium desktop dan WebKit seukuran iPhone 12: pembukaan pertama, main, jeda, gagal, hasil; menu, pustaka, loadout, pengaturan; target sentuh minimal 44 px, nama kontrol, dan tanpa luapan horizontal. 6 tes lulus tanpa galat konsol.
+  - Render lagu bawaan dipercepat 4 sampai 6 kali (bunyi unik dirender sekali lalu dicampur): WebKit 1,0 sampai 1,8 detik, Chromium 2,0 sampai 4,2 detik (sebelumnya 2,6 sampai 16 detik). Kenyaringan sama dengan perender lama (selisih di bawah 0,3%).
+  - Android diverifikasi di emulator Pixel 10 Pro: layar pembukaan, tutorial, pustaka, detail, permainan, jeda, dan tombol Kembali (di Menu utama meminimalkan aplikasi).
+  - Perbaikan: tombol Kembali Android, gamepad di menu, ikon dan Referrer-Policy di `index.html`, tab pustaka 2x2 di HP, lantai jalur sampai tepi bawah layar tinggi, daftar kategori Pengaturan tampil di potret, pemeriksaan tipe di skrip build APK.
+  - iOS: build dan jalan di simulator iPhone 17e; build bertanda tangan terpasang di iPhone 12 pemilik.
+- Belum:
+  - FPS, latensi audio, dan sinkron di iPhone 12 belum diukur (perlu pemilik: nyalakan Pengaturan > Grafis > Tampilkan FPS lalu main).
+  - Gamepad fisik, lagu lokal dari berkas nyata di perangkat, dan Spotify dengan akun nyata belum diuji.
+  - Tinjauan kode per modul oleh peninjau terpisah belum dilakukan.
+- Kurang (catatan dan utang):
+  - Logo putih Spotify belum ada di `public/brand/spotify/`.
+  - Menu utama lanskap belum menampilkan karakter pemain; langkah 1 tutorial belum punya gerak kamera pengenalan.
+  - Pilihan perangkat Spotify masih dibuat di dua tempat.
+- Bukti: typecheck lulus, 1.222 tes unit dan 6 tes ujung ke ujung lulus, `npm run build` lulus.
+- Ukuran terukur:
+  - Bundel JS entri setelah gzip: 279,9 kB (anggaran 600 kB).
+  - APK debug: sekitar 7,3 MB.
 
 ## Keputusan dan tindakan yang menunggu pemilik proyek
 

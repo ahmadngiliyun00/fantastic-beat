@@ -57,7 +57,7 @@ Semua tombol bisa diatur ulang di Pengaturan > Kontrol. Saat mengatur ulang, gam
 
 - Setiap lajur adalah kolom yang lebarnya mengikuti lebar lajur di garis gerbang (`renderer.laneScreenBounds()`).
 - Zona sentuh default `bawah`: dari garis gerbang sampai bawah layar. Opsi `penuh`: seluruh tinggi kolom.
-- Multi-sentuh dipakai untuk akor. Setiap jari dicatat terpisah; jari yang bergeser keluar dari kolomnya melepas lajur itu dan tidak menekan lajur sebelah.
+- Multi-sentuh dipakai untuk akor. Setiap jari dicatat terpisah; jari yang bergeser ke kolom lain melepas lajur lama lalu menekan lajur baru; jari yang bergeser keluar jalur hanya melepas.
 - Tombol skill (bola energi) dan tombol jeda berukuran minimal 48 × 48 px CSS. Halaman W3C Understanding 2.5.8 menyebut ambang 24 × 24 px CSS untuk WCAG 2.5.8 (AA) dan 44 × 44 px CSS untuk WCAG 2.5.5 (AAA); angka 48 px ada di atas keduanya ([W3C, Understanding 2.5.8](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html)). Angka itu juga di atas 44 × 44 pt yang dianjurkan Apple untuk kontrol game yang sering dipakai ([Apple HIG, Game controls](https://developer.apple.com/design/human-interface-guidelines/game-controls)), dan sama dengan 48 dp yang dianjurkan Google, sekitar 9 mm secara fisik ([Android Accessibility Help, Touch target size](https://support.google.com/accessibility/android/answer/7101858)).
 - Kolom lajur jauh lebih lebar dari 48 px, jadi tidak ada masalah ukuran target di area permainan.
 
@@ -603,7 +603,7 @@ Bagian Data berisi ekspor cadangan, impor cadangan, dan hapus semua data (`Stora
 
 ### 17.4 Kidal, sentuh, getar, dan kalibrasi
 
-- Mode kidal (2.5) membalik urutan lajur di layar, keyboard tetap, dan sentuh.
+- Mode kidal (2.5) membalik urutan lajur di layar. Tombol keyboard, gamepad, dan sentuh ikut dicerminkan, jadi kontrol paling kiri selalu memicu lajur yang tampil paling kiri.
 - Target sentuh di 2.3.
 - `navigator.vibrate` tidak didukung Safari, termasuk Safari iOS ([MDN browser-compat-data, Navigator](https://github.com/mdn/browser-compat-data/blob/HEAD/api/Navigator.json)). Di web iPhone, opsi Getar tidak berefek; aplikasi native memakai `@capacitor/haptics`, yang tidak melakukan apa-apa di perangkat tanpa Taptic Engine atau vibrator ([Capacitor Haptics](https://capacitorjs.com/docs/apis/haptics)).
 - Kalibrasi offset (16.3) membantu pemain dengan headset nirkabel.

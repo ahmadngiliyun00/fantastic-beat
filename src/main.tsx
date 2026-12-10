@@ -5,7 +5,7 @@ import '@fontsource-variable/plus-jakarta-sans';
 import './ui/styles/index.css';
 import { createGameController } from './app/GameController';
 import { createServices, handleSpotifyRedirect } from './app/services';
-import { reset } from './app/router';
+import { reset, back, triggerBack } from './app/router';
 import {
   bindStorage,
   hookRequest,
@@ -45,6 +45,8 @@ async function mulai(): Promise<void> {
     }
   };
   services.platform.onDeepLink((url) => void tangani(url));
+  // Tombol Kembali Android memakai jalur yang sama dengan Escape dan tombol B.
+  services.platform.onBack?.(() => triggerBack() || back());
   await tangani(location.href);
 
   hookRequest.value = parseStartHook(location.search, profile.value?.loadout);

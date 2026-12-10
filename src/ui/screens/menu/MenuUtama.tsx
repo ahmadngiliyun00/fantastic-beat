@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { useServices } from '../../../app/context';
 import { navigate } from '../../../app/router';
-import { libraryTab, profile, settingsCategory } from '../../../app/state';
+import { libraryTab, profile } from '../../../app/state';
 import { LOADOUT_AWAL } from '../../../app/startHook';
 import { LogoKristal, Tombol, useScene } from '../../components';
 import { TEKS_MENU_UTAMA } from '../../teks';
@@ -71,7 +71,7 @@ export function MenuUtama() {
         <Tombol penuh onClick={() => navigate('tutorial')}>
           {TEKS_MENU_UTAMA.tutorial}
         </Tombol>
-        <Tombol penuh onClick={() => navigate('pengaturan', { kategori: settingsCategory.value })}>
+        <Tombol penuh onClick={() => navigate('pengaturan', undefined)}>
           {TEKS_MENU_UTAMA.pengaturan}
         </Tombol>
         <Tombol penuh onClick={() => navigate('tentang')}>

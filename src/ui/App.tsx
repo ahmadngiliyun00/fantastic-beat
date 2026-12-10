@@ -144,6 +144,24 @@ export function App({ services, controller }: AppProps) {
     };
   }, [input]);
 
+  // Menu juga harus bisa dinavigasi dengan gamepad. Pembacaan ganda saat bermain aman karena
+  // input hanya memancarkan perubahan tombol.
+  useEffect(() => {
+    let frame = 0;
+    const baca = (): void => {
+      input.pollGamepads();
+      frame = requestAnimationFrame(baca);
+    };
+    const mulai = (): void => {
+      if (!frame) frame = requestAnimationFrame(baca);
+    };
+    window.addEventListener('gamepadconnected', mulai);
+    return () => {
+      window.removeEventListener('gamepadconnected', mulai);
+      cancelAnimationFrame(frame);
+    };
+  }, [input]);
+
   const Komponen = layar ? LAYAR[layar.id] : null;
 
   return (

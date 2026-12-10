@@ -26,6 +26,8 @@ export interface NativeDeps {
   platform: string;
   addAppUrlOpen(cb: (url: string) => void): Promise<ListenerHandle>;
   addAppStateChange(cb: (isActive: boolean) => void): Promise<ListenerHandle>;
+  addBackButton(cb: () => void): Promise<ListenerHandle>;
+  minimizeApp(): Promise<void>;
   getLaunchUrl(): Promise<string | null>;
   openBrowser(url: string): Promise<void>;
   closeBrowser(): Promise<void>;
@@ -43,6 +45,8 @@ export function capacitorDeps(): NativeDeps {
     platform: Capacitor.getPlatform(),
     addAppUrlOpen: (cb) => App.addListener('appUrlOpen', (e) => cb(e.url)),
     addAppStateChange: (cb) => App.addListener('appStateChange', (s) => cb(s.isActive)),
+    addBackButton: (cb) => App.addListener('backButton', () => cb()),
+    minimizeApp: () => App.minimizeApp(),
     getLaunchUrl: async () => (await App.getLaunchUrl())?.url ?? null,
     openBrowser: (url) => Browser.open({ url }),
     closeBrowser: () => Browser.close(),
@@ -82,6 +86,7 @@ export function createNativePlatform(deps: NativeDeps, win: Window = window): Pl
   const background = createListenerSet<void>();
   const foreground = createListenerSet<void>();
   const acceptDeepLink = createDeepLinkFilter();
+  const backHandlers: Array<() => boolean> = [];
 
   const deliverDeepLink = (url: string) => {
     if (!acceptDeepLink(url)) return;
@@ -96,6 +101,15 @@ export function createNativePlatform(deps: NativeDeps, win: Window = window): Pl
   void deps
     .addAppStateChange((isActive) => (isActive ? foreground.emit() : background.emit()))
     .catch(logIgnored('appStateChange'));
+  // Mendaftarkan pendengar backButton mematikan perilaku bawaan, jadi hanya di Android.
+  if (os === 'android') {
+    void deps
+      .addBackButton(() => {
+        const handler = backHandlers[backHandlers.length - 1];
+        if (!handler || !handler()) deps.minimizeApp().catch(logIgnored('minimizeApp'));
+      })
+      .catch(logIgnored('backButton'));
+  }
   let launchUrl: Promise<string | null> | null = deps.getLaunchUrl().catch(() => null);
 
   return {
@@ -133,6 +147,13 @@ export function createNativePlatform(deps: NativeDeps, win: Window = window): Pl
 
     onBackground: (cb) => background.add(() => cb()),
     onForeground: (cb) => foreground.add(() => cb()),
+    onBack(cb) {
+      backHandlers.push(cb);
+      return () => {
+        const index = backHandlers.lastIndexOf(cb);
+        if (index >= 0) backHandlers.splice(index, 1);
+      };
+    },
 
     setAudioSessionMode() {
       // Android memakai fokus audio bawaan WebView. iOS memakai AVAudioSession

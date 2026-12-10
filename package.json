@@ -22,7 +22,8 @@
     "cap:sync": "npm run build && cap sync",
     "android:apk": "bash scripts/build-android.sh",
     "ios:sim": "bash scripts/build-ios-sim.sh",
-    "ios:open": "cap open ios"
+    "ios:open": "cap open ios",
+    "e2e": "playwright test"
   },
   "dependencies": {
     "@capacitor-community/keep-awake": "^8.0.1",
