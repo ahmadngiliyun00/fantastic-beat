@@ -1,3 +1,4 @@
+import { version } from '../../../package.json';
 // Teks layar Profil baru, Menu utama, Pustaka, Detail lagu, Karakter dan Gitar, Muat permainan,
 // dan Tentang. Sumber: docs/03-LAYAR-DAN-ALUR.md bagian 3, 4, 5, 6, 10, 14, dan 15.
 
@@ -269,7 +270,7 @@ export const TEKS_MUAT = {
 
 export const TEKS_TENTANG = {
   kembaliKe: 'Menu',
-  judul: 'Fantastic Beat v0.1.0 "Pratinjau Pertama"',
+  judul: `Fantastic Beat v${version} "Pratinjau Pertama"`,
   paragraf: 'Game ritme 3D buatan Ahmad untuk dimainkan bersama teman dekat. Kode berlisensi MIT.',
   laguBawaanJudul: 'Lagu bawaan',
   laguBawaan:

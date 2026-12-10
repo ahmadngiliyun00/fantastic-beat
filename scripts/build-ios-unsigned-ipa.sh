@@ -26,7 +26,10 @@ cp -R "$DERIVED/Build/Products/Release-iphoneos/App.app" "$STAGE/Payload/"
 rm -f "$out"
 (cd "$STAGE" && zip -qry "$ROOT/$out" Payload)
 
-if codesign -dv "$STAGE/Payload/App.app" 2>&1 | grep -q 'not signed at all'; then
+# codesign keluar dengan kode 1 untuk aplikasi tanpa tanda tangan, jadi keluarannya ditangkap dulu
+# agar pipefail tidak menganggap pemeriksaan gagal.
+info="$(codesign -dv "$STAGE/Payload/App.app" 2>&1 || true)"
+if [[ "$info" == *"not signed at all"* ]]; then
   echo "IPA tanpa tanda tangan: $out"
 else
   echo "Peringatan: App.app ternyata bertanda tangan." >&2

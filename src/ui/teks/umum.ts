@@ -1,3 +1,4 @@
+import { version } from '../../../package.json';
 import { isAppError } from '../../core/errors';
 import type { Difficulty, Grade, JudgementKind, Tolerance } from '../../core/types';
 
@@ -54,7 +55,7 @@ export const JUDUL_LAYAR = {
 } as const;
 
 export const TEKS_UMUM = {
-  versi: 'v0.1.0',
+  versi: `v${version}`,
   kembali: 'Kembali',
   batal: 'Batal',
   cobaLagi: 'Coba lagi',

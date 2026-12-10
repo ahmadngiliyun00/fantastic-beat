@@ -1,6 +1,6 @@
 # Status proyek
 
-Terakhir diperbarui: 2026-12-10, commit T17.
+Terakhir diperbarui: 2026-12-10, commit T18 (rilis v0.1.0).
 
 Cara membaca: tabel di bawah adalah ringkasan per tugas. Bagian "Sudah", "Belum", dan "Kurang" merinci isinya. Setiap tugas memperbarui berkas ini di commit-nya sendiri.
 
@@ -25,8 +25,7 @@ Cara membaca: tabel di bawah adalah ringkasan per tugas. Bagian "Sudah", "Belum"
 | T15 | Tutorial animasi | Sebagian |
 | T16 | Pengujian menyeluruh dan perbaikan | Sebagian |
 | T17 | CI/CD dan panduan instal | Selesai |
-| T18 | Rilis v0.1.0 | Belum |
-
+| T18 | Rilis v0.1.0 | Selesai |
 ## Sudah
 
 - Repo publik `github.com/ahmadngiliyun00/fantastic-beat` dibuat (masih kosong di GitHub sampai push terakhir).
@@ -35,8 +34,7 @@ Cara membaca: tabel di bawah adalah ringkasan per tugas. Bagian "Sudah", "Belum"
 
 ## Belum
 
-- Rilis v0.1.0 (T18).
-- Build Android dan iOS, rilis v0.1.0.
+- Tidak ada tugas yang tersisa untuk v0.1.0; butir terbuka tercatat di bagian per tugas dan di bawah.
 
 ## Kurang (catatan dan utang)
 
@@ -515,6 +513,17 @@ Empat usulan kontrak dari tinjauan T02 sudah diterapkan di Lampiran A dan `src/c
   - -
 - Kurang (catatan dan utang):
   - Alamat subdomain web belum ditentukan; redirect URI Spotify diisi setelah alamatnya ada.
+
+### T18: Rilis v0.1.0
+
+- Sudah:
+  - Versi 0.1.0 di web, Android (versionName), dan iOS (MARKETING_VERSION).
+  - APK rilis bertanda tangan, dengan keystore di `~/.fantastic-beat/` di luar repo. Terpasang di emulator Pixel 10 Pro dan dimainkan sampai skor bertambah dari ketukan.
+  - IPA tanpa tanda tangan, zip web untuk akar domain, dan SHA256SUMS.txt di halaman rilis.
+- Belum:
+  - IPA belum dicoba dipasang lewat Sideloadly atau AltStore.
+- Kurang (catatan dan utang):
+  - Cadangkan `~/.fantastic-beat/` (keystore dan kata sandinya). Bila hilang, versi berikutnya tidak bisa memperbarui APK yang sudah terpasang.
 
 ## Keputusan dan tindakan yang menunggu pemilik proyek
 
