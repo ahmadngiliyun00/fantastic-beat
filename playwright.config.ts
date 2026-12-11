@@ -28,5 +28,7 @@ export default defineConfig({
     },
     // WebKit mendekati Safari dan WKWebView di iPhone.
     { name: 'iphone', use: { ...devices['iPhone 12'] } },
+    // Aplikasi dikunci mendatar, jadi ini ukuran utama di HP.
+    { name: 'iphone-mendatar', use: { ...devices['iPhone 12 landscape'] } },
   ],
 });

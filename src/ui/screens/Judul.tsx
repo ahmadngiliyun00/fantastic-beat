@@ -6,6 +6,7 @@ import { hookRequest, kembaliDariSpotify, profile, profileLoaded } from '../../a
 import { LOADOUT_AWAL } from '../../app/startHook';
 import { isAppError } from '../../core/errors';
 import { LogoKristal, useScene } from '../components';
+import { kunciMendatar } from '../orientasi';
 import { TEKS_JUDUL, TEKS_UMUM } from '../teks';
 
 const sentuhKasar = (): boolean =>
@@ -13,7 +14,7 @@ const sentuhKasar = (): boolean =>
 
 /** Judul: satu tombol selebar layar yang sekaligus membuka kunci audio lewat gesture pertama. */
 export function Judul() {
-  const { audio, storage } = useServices();
+  const { audio, storage, platform } = useServices();
   const [galatAudio, setGalatAudio] = useState<string | null>(null);
   const [sibuk, setSibuk] = useState(false);
   useScene({ kind: 'menu', stage: 'orbit-neon', mood: 'judul' });
@@ -21,6 +22,7 @@ export function Judul() {
   async function mulai(): Promise<void> {
     if (sibuk) return;
     setSibuk(true);
+    void kunciMendatar(platform.native);
     try {
       await audio.unlock();
     } catch (error) {

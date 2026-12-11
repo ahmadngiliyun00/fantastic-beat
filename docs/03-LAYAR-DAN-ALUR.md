@@ -377,7 +377,7 @@ Isi tab tergantung keadaan `SpotifyService`:
 
 | Keadaan | Tampilan |
 | --- | --- |
-| Belum diatur (`configured` salah) | Teks: "Spotify belum diatur di aplikasi ini. Pemilik aplikasi perlu membuat aplikasi di Spotify Developer Dashboard dan mengisi Client ID. Langkahnya ada di panduan instal." Tombol: [Buka Pengaturan > Akun dan Koneksi] |
+| Belum diatur (`configured` salah) | Teks: "Spotify belum diatur di aplikasi ini. Pemilik aplikasi perlu membuat aplikasi di Spotify Developer Dashboard dan mengisi Client ID. Langkahnya ada di panduan instal." Tombol utama: [Isi Client ID di Akun dan Koneksi]. Layar Sambungkan tidak menampilkan tombol Sambungkan yang mati; tombol utamanya berganti jadi pengisian Client ID. |
 | Diatur, belum tersambung | Ke layar Spotify bagian Sambungkan (layar 13). |
 | Tersambung | Sub-tab: Lagu disukai, Playlist, Cari. Di atasnya baris akun: logo Spotify putih (minimal 70 px), "{nama tampilan}", dan tautan "Kelola koneksi". Logo ini menjadi atribusi untuk semua metadata Spotify di daftar ([05-SUMBER-MUSIK-DAN-SPOTIFY.md](05-SUMBER-MUSIK-DAN-SPOTIFY.md) bagian 2.20). |
 

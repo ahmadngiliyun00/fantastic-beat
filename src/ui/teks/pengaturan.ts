@@ -221,7 +221,7 @@ export const TEKS_SPOTIFY = {
   menyelesaikan: 'Menyelesaikan login Spotify',
   belumDiatur:
     'Spotify belum diatur di aplikasi ini. Isi Client ID di Pengaturan > Akun dan Koneksi.',
-  keAkun: 'Buka Akun dan Koneksi',
+  keAkun: 'Isi Client ID di Akun dan Koneksi',
   sudahTersambung: (nama: string) => `Tersambung sebagai ${nama}.`,
   sudahTersambungTanpaNama: 'Spotify sudah tersambung.',
   keluar: 'Kembali ke pustaka',

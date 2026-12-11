@@ -300,15 +300,14 @@ describe('SpotifyHubungkan', () => {
     expect(palsu.connect).toHaveBeenCalledTimes(1);
   });
 
-  it('Spotify belum diatur: tombol nonaktif dan ada jalan ke Akun dan Koneksi', () => {
+  it('Spotify belum diatur: tombol utama langsung membawa ke Akun dan Koneksi', () => {
     const palsu = buatLayanan({ dikonfigurasi: false });
     const el = pasang(palsu, <SpotifyHubungkan />);
-    const utama = [...el.querySelectorAll<HTMLButtonElement>('button')].find((b) =>
-      b.textContent?.includes('Saya mengerti'),
-    );
-    expect(utama?.disabled).toBe(true);
+    const buttons = [...el.querySelectorAll<HTMLButtonElement>('button')];
+    // Tidak ada tombol Sambungkan yang mati; tombol utama berpindah ke pengisian Client ID.
+    expect(buttons.some((b) => b.textContent?.includes('Saya mengerti'))).toBe(false);
     expect(el.textContent).toContain('Isi Client ID di Pengaturan > Akun dan Koneksi.');
-    klikTeks(el, 'Buka Akun dan Koneksi');
+    klikTeks(el, 'Isi Client ID di Akun dan Koneksi');
     expect(current.value?.id).toBe('pengaturan');
   });
 

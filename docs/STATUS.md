@@ -1,6 +1,6 @@
 # Status proyek
 
-Terakhir diperbarui: 2026-12-10, commit T18 (rilis v0.1.0).
+Terakhir diperbarui: 2026-12-11, perbaikan pascarilis (orientasi dan Spotify).
 
 Cara membaca: tabel di bawah adalah ringkasan per tugas. Bagian "Sudah", "Belum", dan "Kurang" merinci isinya. Setiap tugas memperbarui berkas ini di commit-nya sendiri.
 
@@ -524,6 +524,18 @@ Empat usulan kontrak dari tinjauan T02 sudah diterapkan di Lampiran A dan `src/c
   - IPA belum dicoba dipasang lewat Sideloadly atau AltStore.
 - Kurang (catatan dan utang):
   - Cadangkan `~/.fantastic-beat/` (keystore dan kata sandinya). Bila hilang, versi berikutnya tidak bisa memperbarui APK yang sudah terpasang.
+
+### Perbaikan pascarilis (11 Desember 2026)
+
+- Sudah:
+  - Aplikasi Android dan iOS dikunci mendatar; web mencoba mengunci mendatar saat layar judul diketuk (hanya berhasil di Chrome Android). PWA manifest meminta mendatar.
+  - Layar Sambungkan Spotify tidak lagi menampilkan tombol mati: bila Client ID belum diisi, tombol utamanya menjadi "Isi Client ID di Akun dan Koneksi".
+  - Tes ujung ke ujung di HP mendatar (844 x 390): semua tombol penting terjangkau lewat gulir.
+- Belum:
+  - Client ID Spotify belum ditanam di build rilis. Tanpa itu, teman yang memasang APK harus mengetik Client ID sendiri. Perlu Client ID dari pemilik, lalu rilis v0.1.1.
+- Kurang (catatan dan utang):
+  - Safari iPhone tidak bisa dikunci mendatar; di web pemain memutar sendiri.
+  - Di tinggi 390 px, Loadout dan menu Jeda perlu digulir.
 
 ## Keputusan dan tindakan yang menunggu pemilik proyek
 

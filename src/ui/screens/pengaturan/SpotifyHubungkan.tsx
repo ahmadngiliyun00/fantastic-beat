@@ -88,7 +88,6 @@ export function SpotifyHubungkan() {
         {belumDiatur && !tersambung ? (
           <div class="pg-galat-kotak" role="alert">
             <p class="pg-galat">{t.belumDiatur}</p>
-            <Tombol onClick={keAkun}>{t.keAkun}</Tombol>
           </div>
         ) : null}
         {galat && kodeGalat !== 'spotify-belum-diatur' ? (
@@ -98,13 +97,15 @@ export function SpotifyHubungkan() {
         ) : null}
         {!tersambung ? (
           <div class="pg-aksi pg-aksi-akhir">
-            <Tombol
-              varian="utama"
-              disabled={sibuk || belumDiatur}
-              onClick={() => void sambungkan()}
-            >
-              {galat ? t.cobaLagi : t.sambungkan}
-            </Tombol>
+            {belumDiatur ? (
+              <Tombol varian="utama" onClick={keAkun}>
+                {t.keAkun}
+              </Tombol>
+            ) : (
+              <Tombol varian="utama" disabled={sibuk} onClick={() => void sambungkan()}>
+                {galat ? t.cobaLagi : t.sambungkan}
+              </Tombol>
+            )}
           </div>
         ) : null}
       </div>

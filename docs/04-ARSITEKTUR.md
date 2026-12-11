@@ -176,6 +176,8 @@ localStorage: `fb.settings.v1` (pengaturan), `fb.spotify.token.v1` (token), `fb.
 | Pilih berkas audio | `<input type="file">` | sama | sama |
 | Tombol Kembali | Escape | tombol atau gestur sistem; di Menu utama aplikasi diminimalkan | tidak ada, memakai tombol di layar |
 
+Orientasi: aplikasi native dikunci mendatar (`screenOrientation="sensorLandscape"` di AndroidManifest, hanya Landscape di Info.plist, `UIRequiresFullScreen`). Di browser HP, `src/ui/orientasi.ts` mencoba mengunci mendatar saat layar judul diketuk; itu hanya berhasil di Chrome Android dalam layar penuh, sedangkan Safari iPhone tidak mendukungnya. Ukuran HP mendatar utama untuk uji adalah 844 x 390 px.
+
 ## 9. Anggaran kinerja
 
 | Ukuran | Target |
