@@ -253,6 +253,11 @@ export interface PlatformService {
   readonly os: 'ios' | 'android' | 'web';
   readonly mobile: boolean;
   openExternal(url: string): Promise<void>;
+  /**
+   * Membuka sesi login OAuth. Tautan balik (skema fantasticbeat) dikirim lewat onDeepLink. Di iOS
+   * memakai ASWebAuthenticationSession; bila tidak ada, pakai openExternal.
+   */
+  openAuth?(url: string): Promise<void>;
   onDeepLink(cb: (url: string) => void): () => void;
   haptic(kind: 'ringan' | 'sedang'): void;
   keepAwake(on: boolean): Promise<void>;

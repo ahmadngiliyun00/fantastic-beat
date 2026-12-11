@@ -139,6 +139,27 @@ describe('createSpotifyService', () => {
     expect(new URL(navigated[0] ?? '').searchParams.get('redirect_uri')).toBe(WEB);
   });
 
+  it('connect di native memakai sesi login platform (openAuth) bila ada', async () => {
+    const auth: string[] = [];
+    const { service, platform } = setup({
+      platform: {
+        native: true,
+        os: 'ios',
+        mobile: true,
+        openAuth: (url) => {
+          auth.push(url);
+          return Promise.resolve();
+        },
+      },
+    });
+    await service.connect();
+    expect(auth).toHaveLength(1);
+    expect(platform.opened).toHaveLength(0);
+    expect(new URL(auth[0] ?? '').searchParams.get('redirect_uri')).toBe(
+      'fantasticbeat://spotify-callback',
+    );
+  });
+
   it('connect di native membuka browser sistem dengan deep link', async () => {
     const { service, navigated, platform } = setup({
       platform: { native: true, os: 'ios', mobile: true },

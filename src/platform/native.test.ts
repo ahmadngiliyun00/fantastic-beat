@@ -25,6 +25,7 @@ function fakeDeps(overrides: Partial<NativeDeps> = {}) {
     minimizeApp: vi.fn(async () => {}),
     getLaunchUrl: vi.fn(async () => null),
     openBrowser: vi.fn(async () => {}),
+    startAuthSession: vi.fn(async () => null as string | null),
     closeBrowser: vi.fn(async () => {}),
     canOpenUrl: vi.fn(async () => true),
     openUrl: vi.fn(async () => true),
@@ -140,6 +141,58 @@ describe('platform native', () => {
     f.pressBack();
     expect(log).toEqual(['dialog', 'dasar']);
     expect(f.deps.minimizeApp).toHaveBeenCalledTimes(1);
+  });
+
+  it('iOS: login lewat sesi autentikasi, tautan balik masuk lewat onDeepLink', async () => {
+    const url = 'fantasticbeat://spotify-callback?code=abc&state=xyz';
+    const f = fakeDeps({
+      platform: 'ios',
+      startAuthSession: vi.fn(async () => url as string | null),
+    });
+    const p = createNativePlatform(f.deps);
+    const seen: string[] = [];
+    p.onDeepLink((u) => seen.push(u));
+    await flush();
+    await p.openAuth?.('https://accounts.spotify.com/authorize?x=1');
+    expect(f.deps.startAuthSession).toHaveBeenCalledWith(
+      'https://accounts.spotify.com/authorize?x=1',
+      'fantasticbeat',
+    );
+    expect(f.deps.openBrowser).not.toHaveBeenCalled();
+    expect(seen).toEqual([url]);
+  });
+
+  it('iOS: login dibatalkan pemain tidak mengirim tautan dan tidak galat', async () => {
+    const f = fakeDeps({ platform: 'ios' });
+    const p = createNativePlatform(f.deps);
+    const seen: string[] = [];
+    p.onDeepLink((u) => seen.push(u));
+    await flush();
+    await expect(p.openAuth?.('https://accounts.spotify.com/authorize')).resolves.toBeUndefined();
+    expect(seen).toEqual([]);
+  });
+
+  it('iOS: plugin login gagal menjadi AppError berbahasa Indonesia', async () => {
+    const f = fakeDeps({
+      platform: 'ios',
+      startAuthSession: vi.fn(async () => {
+        throw new Error('boom');
+      }),
+    });
+    const p = createNativePlatform(f.deps);
+    await flush();
+    const galat = await p.openAuth?.('https://accounts.spotify.com/authorize').catch((e) => e);
+    expect(isAppError(galat)).toBe(true);
+    expect((galat as Error).message).toContain('Login Spotify');
+  });
+
+  it('Android: login memakai browser sistem', async () => {
+    const f = fakeDeps({ platform: 'android' });
+    const p = createNativePlatform(f.deps);
+    await flush();
+    await p.openAuth?.('https://accounts.spotify.com/authorize');
+    expect(f.deps.openBrowser).toHaveBeenCalledWith('https://accounts.spotify.com/authorize');
+    expect(f.deps.startAuthSession).not.toHaveBeenCalled();
   });
 
   it('iOS tidak mendaftarkan tombol Kembali', async () => {

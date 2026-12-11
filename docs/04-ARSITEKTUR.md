@@ -169,7 +169,7 @@ localStorage: `fb.settings.v1` (pengaturan), `fb.spotify.token.v1` (token), `fb.
 | Fitur | Web | Android | iOS |
 | --- | --- | --- | --- |
 | Pemutar Spotify | Web Playback SDK di desktop, Connect di HP | Connect | Connect |
-| Login Spotify | redirect halaman | browser sistem dan deep link `fantasticbeat://spotify-callback` | sama dengan Android |
+| Login Spotify | redirect halaman | Custom Tabs dan deep link `fantasticbeat://spotify-callback` | `ASWebAuthenticationSession` (plugin `AuthSession`); tautan balik langsung kembali ke aplikasi |
 | Layar tetap menyala | Screen Wake Lock API | plugin keep-awake | plugin keep-awake |
 | Getar | `navigator.vibrate` bila ada | @capacitor/haptics | @capacitor/haptics |
 | Sesi audio | `navigator.audioSession` bila ada | bawaan | `AVAudioSession` playback dengan `mixWithOthers` |
@@ -836,6 +836,11 @@ export interface PlatformService {
   readonly os: 'ios' | 'android' | 'web';
   readonly mobile: boolean;
   openExternal(url: string): Promise<void>;
+  /**
+   * Membuka sesi login OAuth. Tautan balik (skema fantasticbeat) dikirim lewat onDeepLink. Di iOS
+   * memakai ASWebAuthenticationSession; bila tidak ada, pakai openExternal.
+   */
+  openAuth?(url: string): Promise<void>;
   onDeepLink(cb: (url: string) => void): () => void;
   haptic(kind: 'ringan' | 'sedang'): void;
   keepAwake(on: boolean): Promise<void>;

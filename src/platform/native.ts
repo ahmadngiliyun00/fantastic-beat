@@ -12,6 +12,7 @@ import { isWebUrl, toPlatformOs } from './detect';
 import { ExternalApp } from './external-app';
 import { sanitizeFilename } from './files';
 import { createDeepLinkFilter, createListenerSet } from './listeners';
+import { AuthSession } from './auth-session';
 import { pickAudioFileWith } from './web';
 
 interface ListenerHandle {
@@ -30,6 +31,8 @@ export interface NativeDeps {
   minimizeApp(): Promise<void>;
   getLaunchUrl(): Promise<string | null>;
   openBrowser(url: string): Promise<void>;
+  /** Login OAuth di iOS. Mengembalikan tautan balik, atau null bila pemain membatalkan. */
+  startAuthSession(url: string, callbackScheme: string): Promise<string | null>;
   closeBrowser(): Promise<void>;
   canOpenUrl(url: string): Promise<boolean>;
   openUrl(url: string): Promise<boolean>;
@@ -49,6 +52,8 @@ export function capacitorDeps(): NativeDeps {
     minimizeApp: () => App.minimizeApp(),
     getLaunchUrl: async () => (await App.getLaunchUrl())?.url ?? null,
     openBrowser: (url) => Browser.open({ url }),
+    startAuthSession: async (url, callbackScheme) =>
+      (await AuthSession.start({ url, callbackScheme })).url ?? null,
     closeBrowser: () => Browser.close(),
     canOpenUrl: async (url) => (await ExternalApp.canOpenUrl({ url })).value,
     openUrl: async (url) => (await ExternalApp.openUrl({ url })).completed,
@@ -125,6 +130,16 @@ export function createNativePlatform(deps: NativeDeps, win: Window = window): Pl
       if (!(await deps.canOpenUrl(url)) || !(await deps.openUrl(url))) {
         throw new AppError('tidak-dikenal', 'Aplikasi untuk membuka tautan ini belum terpasang.');
       }
+    },
+
+    async openAuth(url) {
+      if (os !== 'ios') return this.openExternal(url);
+      const callback = await deps.startAuthSession(url, 'fantasticbeat').catch((err) => {
+        throw new AppError('spotify-login', 'Login Spotify tidak bisa dibuka. Coba lagi.', {
+          cause: err,
+        });
+      });
+      if (callback) deliverDeepLink(callback);
     },
 
     onDeepLink(cb) {

@@ -531,7 +531,9 @@ Empat usulan kontrak dari tinjauan T02 sudah diterapkan di Lampiran A dan `src/c
   - Aplikasi Android dan iOS dikunci mendatar; web mencoba mengunci mendatar saat layar judul diketuk (hanya berhasil di Chrome Android). PWA manifest meminta mendatar.
   - Layar Sambungkan Spotify tidak lagi menampilkan tombol mati: bila Client ID belum diisi, tombol utamanya menjadi "Isi Client ID di Akun dan Koneksi".
   - Tes ujung ke ujung di HP mendatar (844 x 390): semua tombol penting terjangkau lewat gulir.
+  - Login Spotify di iOS memakai `ASWebAuthenticationSession` (plugin `AuthSession`) karena SFSafariViewController tidak andal mengembalikan pengguna lewat skema khusus; tautan balik masuk lewat jalur `onDeepLink` yang sama. Diuji dengan tes unit dan terpasang di iPhone pemilik; belum diuji dengan akun Spotify nyata sampai selesai.
 - Belum:
+  - Tautan balik login di Android belum diuji end to end (emulator tidak bisa jalan karena disk penuh); jalur lewat intent-filter dan Custom Tabs.
   - Client ID Spotify belum ditanam di build rilis. Tanpa itu, teman yang memasang APK harus mengetik Client ID sendiri. Perlu Client ID dari pemilik, lalu rilis v0.1.1.
 - Kurang (catatan dan utang):
   - Safari iPhone tidak bisa dikunci mendatar; di web pemain memutar sendiri.

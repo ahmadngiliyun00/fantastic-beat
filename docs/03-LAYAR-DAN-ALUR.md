@@ -996,7 +996,7 @@ Potret                                Lanskap dan desktop
 | Judul | Main dengan lagu Spotify-mu |
 | Isi | Butuh akun Spotify Premium dan email yang sudah didaftarkan pemilik aplikasi. Lagu diputar oleh Spotify, dan nada mengikuti ketukan yang kamu ketuk sendiri di layar persiapan. |
 | Catatan risiko | Sama persis dengan catatan risiko di Pengaturan > Akun dan Koneksi. |
-| Tombol "Saya mengerti, sambungkan Spotify" | `spotify.connect()`: redirect di web, browser sistem di aplikasi native. |
+| Tombol "Saya mengerti, sambungkan Spotify" | `spotify.connect()`: redirect di web, Custom Tabs di Android, dan jendela login sistem (`ASWebAuthenticationSession`) di iOS. iOS menampilkan dialog sistem "Fantastic Beat ingin memakai spotify.com untuk masuk" sebelum halaman login. |
 | Memuat (kembali dari redirect) | "Menyelesaikan login Spotify" |
 | Galat | pesan `spotify-login` atau varian akun belum terdaftar, dengan tombol [Coba lagi]. Status Premium belum diketahui di sini; galat `spotify-premium` baru muncul saat lagu pertama diputar. |
 

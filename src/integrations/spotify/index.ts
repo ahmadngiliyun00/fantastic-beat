@@ -173,8 +173,10 @@ export function createSpotifyServiceWith(
 
     async connect() {
       const url = await auth.beginLogin(redirectUriFor(platform, deps.webRedirectUri));
-      if (platform.native) await platform.openExternal(url);
-      else env.navigate(url);
+      if (platform.native) {
+        if (platform.openAuth) await platform.openAuth(url);
+        else await platform.openExternal(url);
+      } else env.navigate(url);
     },
 
     async handleRedirect(url) {

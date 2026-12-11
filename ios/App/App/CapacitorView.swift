@@ -14,5 +14,6 @@ public struct CapacitorView: UIViewControllerRepresentable {
 final class FantasticBeatViewController: CAPBridgeViewController {
     override func capacitorDidLoad() {
         bridge?.registerPluginInstance(ExternalAppPlugin())
+        bridge?.registerPluginInstance(AuthSessionPlugin())
     }
 }
